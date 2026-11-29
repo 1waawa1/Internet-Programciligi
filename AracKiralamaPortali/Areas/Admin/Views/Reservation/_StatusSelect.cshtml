@@ -1,0 +1,8 @@
+@model Reservation
+@* Durum açılır listesi: değiştirilince AJAX ile kaydedilir *@
+<select class="form-select form-select-sm pnl-status-select" data-id="@Model.Id" aria-label="Rezervasyon durumu">
+    @foreach (ReservationStatus s in Enum.GetValues(typeof(ReservationStatus)))
+    {
+        <option value="@((int)s)" selected="@(Model.Status == s)">@CarOptions.StatusText(s)</option>
+    }
+</select>

@@ -1,0 +1,93 @@
+/* ============ KiralaGit - Genel Arayüz ============ */
+:root {
+    --kg-navy: #14213d;
+    --kg-navy-2: #1f3463;
+    --kg-accent: #fca311;
+    --kg-accent-dark: #e08e00;
+    --kg-bg: #f5f6f8;
+    --kg-border: #e4e7ec;
+}
+html { font-size: 15px; }
+body { font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--kg-bg); color: #1d2433; display: flex; flex-direction: column; min-height: 100vh; }
+.kg-main { flex: 1; }
+a { color: var(--kg-navy-2); }
+.validation-summary-valid { display: none; }
+.form-control:focus, .form-select:focus { border-color: var(--kg-accent); box-shadow: 0 0 0 .2rem rgba(252,163,17,.2); }
+.form-check-input:checked { background-color: var(--kg-navy); border-color: var(--kg-navy); }
+
+/* Butonlar */
+.kg-btn-primary { background: var(--kg-navy); color: #fff; border: 0; }
+.kg-btn-primary:hover { background: var(--kg-navy-2); color: #fff; }
+.kg-btn-accent { background: var(--kg-accent); color: #14213d; border: 0; font-weight: 600; }
+.kg-btn-accent:hover { background: var(--kg-accent-dark); color: #14213d; }
+
+/* Üst menü */
+.kg-header { background: var(--kg-navy); }
+.kg-header .navbar { padding: .8rem 0; }
+.kg-brand { font-weight: 700; font-size: 1.4rem; color: #fff !important; letter-spacing: -.02em; }
+.kg-brand i, .kg-brand span { color: var(--kg-accent); }
+.kg-header .nav-link { color: rgba(255,255,255,.8); }
+.kg-header .nav-link:hover, .kg-header .nav-link.active { color: #fff; }
+
+/* Ana sayfa hero */
+.kg-hero { background: linear-gradient(135deg, var(--kg-navy) 0%, var(--kg-navy-2) 100%); color: #fff; padding: 3rem 0 4rem; margin-top: -1.5rem; }
+.kg-hero h1 { font-weight: 700; font-size: 2.4rem; }
+.kg-hero .lead { color: rgba(255,255,255,.8); font-size: 1.05rem; }
+.kg-hero-list { list-style: none; padding: 0; margin: 1.2rem 0 0; }
+.kg-hero-list li { margin-bottom: .4rem; }
+.kg-hero-list i { color: var(--kg-accent); margin-right: .4rem; }
+.kg-search { background: #fff; color: #1d2433; border-radius: 16px; padding: 1.6rem; box-shadow: 0 20px 40px rgba(0,0,0,.25); }
+.kg-section-title { font-size: 1.4rem; font-weight: 600; margin-bottom: 1rem; }
+.kg-chip { background: #fff; border: 1px solid var(--kg-border); border-radius: 30px; padding: .45rem 1.1rem; text-decoration: none; color: var(--kg-navy); font-weight: 500; }
+.kg-chip:hover { border-color: var(--kg-accent); background: #fff8eb; }
+.kg-steps { background: #fff; border-top: 1px solid var(--kg-border); padding: 3rem 0; }
+.kg-steps i { font-size: 2.2rem; color: var(--kg-accent); }
+.kg-steps h6 { margin-top: .6rem; font-weight: 600; }
+.kg-steps p { color: #6b7280; font-size: .9rem; margin: 0; }
+
+/* Kutular */
+.kg-box { background: #fff; border: 1px solid var(--kg-border); border-radius: 14px; }
+.kg-filter-title { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: #6b7280; margin: .4rem 0 .6rem; font-weight: 600; }
+.kg-auth-icon { font-size: 2.6rem; color: var(--kg-navy); }
+.kg-stat { background: #fff; border: 1px solid var(--kg-border); border-radius: 12px; padding: 1rem; text-align: center; }
+.kg-stat strong { display: block; font-size: 1.35rem; color: var(--kg-navy); }
+.kg-stat span { font-size: .78rem; color: #6b7280; }
+
+/* Araç kartı */
+.kg-car { background: #fff; border: 1px solid var(--kg-border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; transition: transform .15s, box-shadow .15s; }
+.kg-car:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(20,33,61,.12); }
+.kg-car-img { position: relative; display: block; background: #f1f3f6; }
+.kg-car-img img { width: 100%; aspect-ratio: 5 / 3; object-fit: cover; display: block; }
+.kg-car-segment { position: absolute; top: 10px; left: 10px; background: var(--kg-navy); color: #fff; font-size: .72rem; padding: 3px 10px; border-radius: 20px; }
+.kg-car-body { padding: 1rem 1.1rem; display: flex; flex-direction: column; flex: 1; }
+.kg-specs { list-style: none; padding: 0; margin: 0 0 .9rem; display: flex; flex-wrap: wrap; gap: .4rem; }
+.kg-specs li { background: #f3f4f6; border-radius: 6px; padding: 2px 8px; font-size: .78rem; }
+.kg-price { font-weight: 700; color: var(--kg-navy); font-size: 1.2rem; }
+
+/* Araç detay */
+.kg-detail-img { width: 100%; aspect-ratio: 5 / 3; object-fit: cover; display: block; background: #f1f3f6; }
+.kg-spec-grid > div { text-align: center; }
+.kg-spec-grid i { display: block; font-size: 1.4rem; color: var(--kg-accent); }
+.kg-spec-grid span { display: block; font-size: .75rem; color: #6b7280; }
+.kg-sticky { position: sticky; top: 1rem; }
+.kg-summary { background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 10px; padding: .9rem 1rem; }
+.kg-summary .row-line { display: flex; justify-content: space-between; font-size: .9rem; }
+.kg-summary .total { font-size: 1.3rem; font-weight: 700; color: var(--kg-navy); }
+
+/* Rezervasyon listesi */
+.kg-res { display: flex; gap: 1rem; padding: 1rem; align-items: center; }
+.kg-res img { width: 150px; border-radius: 10px; aspect-ratio: 5/3; object-fit: cover; background: #f1f3f6; }
+
+/* Alt bilgi */
+.kg-footer { background: var(--kg-navy); color: rgba(255,255,255,.7); padding: 2.5rem 0 1.5rem; margin-top: 3rem; }
+.kg-footer h6 { color: #fff; }
+.kg-footer a { color: rgba(255,255,255,.8); text-decoration: none; font-size: .9rem; }
+.kg-footer hr { border-color: rgba(255,255,255,.15); }
+
+.breadcrumb a { text-decoration: none; }
+
+@media (max-width: 576px) {
+    .kg-hero h1 { font-size: 1.8rem; }
+    .kg-res { flex-direction: column; align-items: stretch; }
+    .kg-res img { width: 100%; }
+}

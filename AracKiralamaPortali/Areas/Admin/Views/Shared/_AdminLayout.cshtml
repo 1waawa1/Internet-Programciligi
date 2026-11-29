@@ -1,0 +1,84 @@
+@{
+    string controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Active(string name) => controller == name ? "active" : "";
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - KiralaGit Yönetim</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+</head>
+<body>
+    <form id="afToken">@Html.AntiForgeryToken()</form>
+
+    <!-- ÜST BAR -->
+    <header class="pnl-top">
+        <button class="btn btn-sm pnl-burger d-lg-none" id="pnlToggle" aria-label="Menü"><i class="bi bi-list"></i></button>
+        <a class="pnl-logo" asp-area="Admin" asp-controller="Home" asp-action="Index"><i class="bi bi-car-front-fill"></i> Kirala<span>Git</span> <small>Yönetim</small></a>
+        <div class="ms-auto d-flex align-items-center gap-2">
+            <div class="dropdown">
+                <button class="btn btn-sm pnl-icon-btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-person-circle"></i> @User.Identity.Name</button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" asp-area="" asp-controller="Home" asp-action="Index" target="_blank">Siteyi Görüntüle</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                            <button type="submit" class="dropdown-item text-danger">Çıkış Yap</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </header>
+
+    <div class="pnl-wrap">
+        <!-- SOL MENÜ -->
+        <aside class="pnl-side" id="pnlSide">
+            <a class="@Active("Home")" asp-area="Admin" asp-controller="Home" asp-action="Index"><i class="bi bi-grid-1x2"></i> Özet</a>
+            <div class="pnl-group">Kiralama</div>
+            <a class="@Active("Reservation")" asp-area="Admin" asp-controller="Reservation" asp-action="Index"><i class="bi bi-calendar-check"></i> Rezervasyonlar</a>
+            <a class="@Active("Car")" asp-area="Admin" asp-controller="Car" asp-action="Index"><i class="bi bi-car-front"></i> Araçlar</a>
+            <div class="pnl-group">Tanımlar</div>
+            <a class="@Active("Brand")" asp-area="Admin" asp-controller="Brand" asp-action="Index"><i class="bi bi-award"></i> Markalar</a>
+            <a class="@Active("Segment")" asp-area="Admin" asp-controller="Segment" asp-action="Index"><i class="bi bi-diagram-3"></i> Araç Sınıfları</a>
+            <a class="@Active("Location")" asp-area="Admin" asp-controller="Location" asp-action="Index"><i class="bi bi-geo-alt"></i> Şubeler</a>
+            <div class="pnl-group">Üyelik</div>
+            <a class="@Active("User")" asp-area="Admin" asp-controller="User" asp-action="Index"><i class="bi bi-people"></i> Kullanıcılar</a>
+        </aside>
+
+        <main class="pnl-content">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h1 class="pnl-title">@ViewData["Title"]</h1>
+            </div>
+            @if (TempData["Message"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    @TempData["Message"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    @TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                </div>
+            }
+            @RenderBody()
+        </main>
+    </div>
+
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastArea"></div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/admin.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

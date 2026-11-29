@@ -1,0 +1,67 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Özet";
+}
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-2"><div class="pnl-kpi"><i class="bi bi-hourglass-split"></i><span>Onay bekleyen</span><strong>@Model.PendingCount</strong></div></div>
+    <div class="col-6 col-xl-2"><div class="pnl-kpi"><i class="bi bi-key"></i><span>Şu an kirada</span><strong>@Model.RentedCount</strong></div></div>
+    <div class="col-6 col-xl-3"><div class="pnl-kpi"><i class="bi bi-cash-coin"></i><span>Bu ayın cirosu</span><strong>@Model.MonthlyRevenue.Tl()</strong></div></div>
+    <div class="col-6 col-xl-3"><div class="pnl-kpi"><i class="bi bi-car-front"></i><span>Araç (aktif / toplam)</span><strong>@Model.ActiveCarCount / @Model.CarCount</strong></div></div>
+    <div class="col-12 col-xl-2"><div class="pnl-kpi"><i class="bi bi-people"></i><span>Müşteri</span><strong>@Model.CustomerCount</strong></div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-8">
+        <div class="pnl-card mb-4">
+            <div class="pnl-card-head">
+                <h2>Son Rezervasyonlar</h2>
+                <a asp-controller="Reservation" asp-action="Index" class="btn btn-sm btn-light">Tümü</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead><tr><td>No</td><td>Müşteri</td><td>Araç</td><td>Tarihler</td><td>Tutar</td><td>Durum</td></tr></thead>
+                    <tbody>
+                        @foreach (var r in Model.LatestReservations)
+                        {
+                            <tr>
+                                <td><a asp-controller="Reservation" asp-action="Detail" asp-route-id="@r.Id">#@r.Id</a></td>
+                                <td>@r.User.FullName</td>
+                                <td>@r.Car.Brand.Name @r.Car.Model</td>
+                                <td class="small">@r.StartDate.ToString("dd.MM") - @r.EndDate.ToString("dd.MM.yyyy")</td>
+                                <td>@r.TotalPrice.Tl()</td>
+                                <td><span class="badge bg-@CarOptions.StatusColor(r.Status)">@CarOptions.StatusText(r.Status)</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="pnl-card">
+            <div class="pnl-card-head"><h2>Bugün Teslim Edilecek Araçlar</h2></div>
+            <ul class="list-group list-group-flush">
+                @if (Model.TodayPickups.Count == 0)
+                {
+                    <li class="list-group-item text-muted small">Bugün teslim edilecek onaylı rezervasyon yok.</li>
+                }
+                @foreach (var r in Model.TodayPickups)
+                {
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>@r.Car.Plate · @r.Car.Brand.Name @r.Car.Model → @r.User.FullName</span>
+                        <span class="small text-muted">@r.PickupLocation.Name</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="pnl-card">
+            <div class="pnl-card-head"><h2>Hızlı İşlemler</h2></div>
+            <div class="list-group list-group-flush">
+                <a asp-controller="Reservation" asp-action="Add" class="list-group-item list-group-item-action"><i class="bi bi-calendar-plus me-2"></i>Yeni Rezervasyon</a>
+                <a asp-controller="Reservation" asp-action="Index" asp-route-status="Beklemede" class="list-group-item list-group-item-action"><i class="bi bi-hourglass-split me-2"></i>Onay Bekleyenler</a>
+                <a asp-controller="Car" asp-action="Add" class="list-group-item list-group-item-action"><i class="bi bi-plus-circle me-2"></i>Araç Ekle</a>
+                <a asp-controller="User" asp-action="Add" class="list-group-item list-group-item-action"><i class="bi bi-person-plus me-2"></i>Müşteri Ekle</a>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,10 @@
+@{
+    int code = ViewBag.Code ?? 0;
+    ViewData["Title"] = code == 404 ? "Sayfa Bulunamadı" : "Hata";
+}
+<div class="container text-center py-5">
+    <div class="display-3 fw-bold text-muted">@code</div>
+    <h2 class="mt-2">@(code == 404 ? "Aradığınız sayfa bulunamadı" : "Bir hata oluştu")</h2>
+    <p class="text-muted">Adres yanlış olabilir ya da kayıt kaldırılmış olabilir.</p>
+    <a asp-controller="Home" asp-action="Index" class="btn kg-btn-primary">Ana Sayfaya Dön</a>
+</div>

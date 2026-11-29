@@ -1,0 +1,16 @@
+@model SegmentModel
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="mb-2">
+    <label asp-for="Name"></label>
+    <input asp-for="Name" class="form-control" />
+    <span class="text-danger" asp-validation-for="Name"></span>
+</div>
+<div class="mb-2">
+    <label asp-for="Description"></label>
+    <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+    <span class="text-danger" asp-validation-for="Description"></span>
+</div>
+<div class="mb-3 form-check">
+    <input asp-for="IsActive" class="form-check-input" />
+    <label asp-for="IsActive" class="form-check-label"></label>
+</div>

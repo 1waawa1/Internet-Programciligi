@@ -1,0 +1,13 @@
+@model Car
+@{
+    ViewData["Title"] = "Araç Sil";
+}
+<div class="pnl-card p-4">
+    <h5>@Model.Plate plakalı @Model.Brand.Name @Model.Model silinecektir, Onaylıyor musunuz?</h5>
+    <p class="small text-muted">Rezervasyon geçmişi olan araçlar silinemez; bunları listeden "Pasif" yapabilirsiniz.</p>
+    <form method="post" asp-action="Delete">
+        <input type="hidden" asp-for="Id" />
+        <input type="submit" value="Sil" class="btn btn-danger btn-sm" />
+        <a asp-action="Index" class="btn btn-primary btn-sm">Vazgeç</a>
+    </form>
+</div>

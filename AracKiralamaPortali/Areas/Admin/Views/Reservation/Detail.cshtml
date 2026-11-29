@@ -1,0 +1,41 @@
+@model Reservation
+@{
+    ViewData["Title"] = "Rezervasyon #" + Model.Id;
+}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="pnl-card p-4">
+            <div class="row g-4">
+                <div class="col-md-5">
+                    <img src="@CarOptions.ImageOrDefault(Model.Car.ImageUrl)" class="img-fluid rounded border" alt="" />
+                    <h5 class="mt-2 mb-0">@Model.Car.Brand.Name @Model.Car.Model</h5>
+                    <span class="small text-muted">@Model.Car.Plate</span>
+                </div>
+                <div class="col-md-7">
+                    <table class="table table-sm">
+                        <tr><th>Alış</th><td>@Model.StartDate.ToString("dd.MM.yyyy") · @Model.PickupLocation.Name</td></tr>
+                        <tr><th>Dönüş</th><td>@Model.EndDate.ToString("dd.MM.yyyy") · @Model.ReturnLocation.Name</td></tr>
+                        <tr><th>Süre</th><td>@Model.DayCount gün × @Model.DailyPrice.Tl()</td></tr>
+                        <tr><th>Toplam</th><td><strong>@Model.TotalPrice.Tl()</strong></td></tr>
+                        <tr><th>Not</th><td>@Model.Note</td></tr>
+                        <tr><th>Oluşturulma</th><td>@Model.Created.ToString("dd.MM.yyyy HH:mm")</td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="pnl-card p-4 mb-3">
+            <h6>Durum</h6>
+            <partial name="_StatusSelect" model="Model" />
+            <p class="small text-muted mt-2 mb-0">Durum seçildiği anda AJAX ile kaydedilir.</p>
+        </div>
+        <div class="pnl-card p-4">
+            <h6>Müşteri</h6>
+            <div>@Model.User.FullName</div>
+            <div class="small text-muted">@Model.User.Email · @Model.User.Phone</div>
+            <div class="small mt-2">Ehliyet: @Model.User.DriverLicenseNumber</div>
+        </div>
+        <a asp-action="Index" class="btn btn-secondary btn-sm mt-3">Listeye Dön</a>
+    </div>
+</div>

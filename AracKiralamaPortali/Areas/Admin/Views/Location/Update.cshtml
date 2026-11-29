@@ -1,0 +1,16 @@
+@model LocationModel
+@{
+    ViewData["Title"] = "Şube Düzenle";
+}
+<div class="pnl-card p-4 col-lg-6">
+    <form asp-area="Admin" asp-controller="Location" asp-action="Update" method="post">
+        <input type="hidden" asp-for="Id" />
+        <partial name="_Form" model="Model" />
+        <input type="submit" value="Kaydet" class="btn btn-primary btn-sm" />
+        <a asp-action="Index" class="btn btn-secondary btn-sm">Vazgeç</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

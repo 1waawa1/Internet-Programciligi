@@ -1,0 +1,57 @@
+@model List<Reservation>
+@{
+    ViewData["Title"] = "Rezervasyonlar";
+    ReservationStatus? status = ViewBag.Status;
+}
+<div class="pnl-card">
+    <div class="pnl-card-head">
+        <h2>Rezervasyonlar <small class="text-muted">(@Model.Count)</small> <a asp-action="Add" class="btn btn-primary btn-sm ms-2"><i class="bi bi-plus-lg"></i> Ekle</a></h2>
+        <div class="d-flex flex-wrap gap-1">
+            <a asp-action="Index" class="btn btn-sm @(status == null ? "btn-primary" : "btn-light")">Tümü</a>
+            @foreach (ReservationStatus s in Enum.GetValues(typeof(ReservationStatus)))
+            {
+                <a asp-action="Index" asp-route-status="@s" class="btn btn-sm @(status == s ? "btn-primary" : "btn-light")">@CarOptions.StatusText(s)</a>
+            }
+        </div>
+    </div>
+    <form method="get" asp-action="Index" class="row g-2 px-3 pt-3">
+        <input type="hidden" name="status" value="@status" />
+        <div class="col-md-6"><input type="search" name="q" value="@ViewBag.Q" class="form-control form-control-sm" placeholder="Plaka, kullanıcı adı veya müşteri adı..." /></div>
+        <div class="col-md-2 d-grid"><button class="btn btn-sm btn-secondary">Ara</button></div>
+    </form>
+    @if (Model.Count == 0)
+    {
+        <div class="alert alert-danger m-3">Rezervasyon bulunamadı!</div>
+    }
+    <div class="table-responsive mt-2">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <td>No</td>
+                    <td>Müşteri</td>
+                    <td>Araç</td>
+                    <td>Tarihler</td>
+                    <td>Alış → Dönüş</td>
+                    <td>Tutar</td>
+                    <td>Durumu</td>
+                    <td></td>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td>#@r.Id</td>
+                        <td>@r.User.FullName<div class="small text-muted">@r.User.Phone</div></td>
+                        <td>@r.Car.Brand.Name @r.Car.Model<div class="small text-muted">@r.Car.Plate</div></td>
+                        <td class="small">@r.StartDate.ToString("dd.MM.yyyy") - @r.EndDate.ToString("dd.MM.yyyy")<div class="text-muted">@r.DayCount gün</div></td>
+                        <td class="small">@r.PickupLocation.City → @r.ReturnLocation.City</td>
+                        <td>@r.TotalPrice.Tl()</td>
+                        <td><partial name="_StatusSelect" model="r" /></td>
+                        <td><a asp-action="Detail" asp-route-id="@r.Id" class="btn btn-light btn-sm">Detay</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

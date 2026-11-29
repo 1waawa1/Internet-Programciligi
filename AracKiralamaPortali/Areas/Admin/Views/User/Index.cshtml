@@ -1,0 +1,57 @@
+@model List<User>
+@{
+    ViewData["Title"] = "Kullanıcılar";
+}
+<div class="pnl-card">
+    <div class="pnl-card-head">
+        <h2>Kullanıcılar <small class="text-muted">(@Model.Count)</small></h2>
+        <a asp-action="Add" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Ekle</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <td>Id</td>
+                    <td>Ad Soyad</td>
+                    <td>Kullanıcı Adı</td>
+                    <td>E-Posta / Telefon</td>
+                    <td>Ehliyet</td>
+                    <td>Yetki</td>
+                    <td>Rezervasyon</td>
+                    <td>Durumu</td>
+                    <td>İşlemler</td>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model)
+                {
+                    <tr>
+                        <td>@user.Id</td>
+                        <td>@user.FullName</td>
+                        <td>@user.UserName</td>
+                        <td class="small">@user.Email<div class="text-muted">@user.Phone</div></td>
+                        <td class="small">@user.DriverLicenseNumber</td>
+                        <td><span class="badge @(user.Role == "Admin" ? "bg-dark" : "bg-secondary")">@user.Role</span></td>
+                        <td>@user.Reservations.Count</td>
+                        <td>
+                            <button class="btn btn-sm p-0 border-0 pnl-toggle" data-url="/Admin/User/ToggleActive" data-id="@user.Id" title="Pasif kullanıcı giriş yapamaz">
+                                @if (user.IsActive)
+                                {
+                                    <span class="badge bg-success">Aktif</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Pasif</span>
+                                }
+                            </button>
+                        </td>
+                        <td class="text-nowrap">
+                            <a asp-action="Update" asp-route-id="@user.Id" class="btn btn-primary btn-sm">Düzenle</a>
+                            <a asp-action="Delete" asp-route-id="@user.Id" class="btn btn-danger btn-sm">Sil</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

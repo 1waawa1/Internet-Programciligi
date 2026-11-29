@@ -1,0 +1,95 @@
+@model List<Car>
+@{
+    ViewData["Title"] = "Araçlar";
+    var locations = (List<Location>)ViewBag.Locations;
+    var segments = (List<Segment>)ViewBag.Segments;
+    var brands = (List<Brand>)ViewBag.Brands;
+    int? locationId = ViewBag.LocationId, segmentId = ViewBag.SegmentId, brandId = ViewBag.BrandId;
+}
+<div class="pnl-card">
+    <div class="pnl-card-head">
+        <h2>Araçlar <small class="text-muted">(@Model.Count)</small></h2>
+        <a asp-action="Add" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Ekle</a>
+    </div>
+    <form method="get" asp-action="Index" class="row g-2 px-3 pt-3">
+        <div class="col-md-3">
+            <select name="locationId" class="form-select form-select-sm">
+                <option value="">Tüm Şubeler</option>
+                @foreach (var l in locations)
+                {
+                    <option value="@l.Id" selected="@(locationId == l.Id)">@l.City - @l.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select name="segmentId" class="form-select form-select-sm">
+                <option value="">Tüm Sınıflar</option>
+                @foreach (var s in segments)
+                {
+                    <option value="@s.Id" selected="@(segmentId == s.Id)">@s.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select name="brandId" class="form-select form-select-sm">
+                <option value="">Tüm Markalar</option>
+                @foreach (var b in brands)
+                {
+                    <option value="@b.Id" selected="@(brandId == b.Id)">@b.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3 d-grid"><button class="btn btn-sm btn-secondary"><i class="bi bi-funnel"></i> Filtrele</button></div>
+    </form>
+    @if (Model.Count == 0)
+    {
+        <div class="alert alert-danger m-3">Araç bulunamadı!</div>
+    }
+    <div class="table-responsive mt-2">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <td></td>
+                    <td>Araç</td>
+                    <td>Plaka</td>
+                    <td>Sınıf</td>
+                    <td>Yakıt / Vites</td>
+                    <td>Şube</td>
+                    <td>Günlük</td>
+                    <td>Durumu</td>
+                    <td>İşlemler</td>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var car in Model)
+                {
+                    <tr>
+                        <td><img src="@CarOptions.ImageOrDefault(car.ImageUrl)" class="pnl-thumb" alt="" /></td>
+                        <td><strong>@car.Brand.Name @car.Model</strong><div class="small text-muted">@car.Year</div></td>
+                        <td>@car.Plate</td>
+                        <td>@car.Segment.Name</td>
+                        <td class="small">@car.FuelType / @car.Transmission</td>
+                        <td class="small">@car.Location.City</td>
+                        <td>@car.DailyPrice.Tl()</td>
+                        <td>
+                            <button class="btn btn-sm p-0 border-0 pnl-toggle" data-url="/Admin/Car/ToggleActive" data-id="@car.Id" title="Kiralamaya aç / kapat">
+                                @if (car.IsActive)
+                                {
+                                    <span class="badge bg-success">Aktif</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Pasif</span>
+                                }
+                            </button>
+                        </td>
+                        <td class="text-nowrap">
+                            <a asp-action="Update" asp-route-id="@car.Id" class="btn btn-primary btn-sm">Düzenle</a>
+                            <a asp-action="Delete" asp-route-id="@car.Id" class="btn btn-danger btn-sm">Sil</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
