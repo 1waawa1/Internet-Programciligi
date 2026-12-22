@@ -3,7 +3,6 @@
     ViewData["Title"] = "Araç Ekle";
 }
 <div class="pnl-card p-4 col-xl-9">
-    @* Dosya yükleme olduğu için enctype="multipart/form-data" zorunlu *@
     <form asp-area="Admin" asp-controller="Car" asp-action="Add" method="post" enctype="multipart/form-data">
 
         <partial name="_Form" model="Model" />

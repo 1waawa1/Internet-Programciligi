@@ -1,0 +1,47 @@
+@model List<RoleModel>
+@{
+    ViewData["Title"] = "Roller";
+    var systemRoles = (string[])ViewBag.SystemRoles;
+}
+<div class="pnl-card">
+    <div class="pnl-card-head">
+        <h2>Roller</h2>
+        <a asp-action="Add" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Ekle</a>
+    </div>
+    <table class="table table-hover mb-0 align-middle">
+        <thead>
+            <tr>
+                <td>Rol Adı</td>
+                <td>Kullanıcı Sayısı</td>
+                <td>Tür</td>
+                <td>İşlemler</td>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var role in Model)
+            {
+                <tr>
+                    <td><i class="bi bi-shield-check me-1"></i> @role.Name</td>
+                    <td>@role.UserCount</td>
+                    <td>
+                        @if (systemRoles.Contains(role.Name))
+                        {
+                            <span class="badge bg-secondary">Sistem</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-info text-dark">Özel</span>
+                        }
+                    </td>
+                    <td>
+                        @if (!systemRoles.Contains(role.Name))
+                        {
+                            <a asp-action="Delete" asp-route-id="@role.Id" class="btn btn-danger btn-sm">Sil</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<p class="small text-muted mt-2">Kullanıcılara rol atamak için <a asp-controller="User" asp-action="Index">Kullanıcılar</a> sayfasındaki "Roller" butonunu kullanın.</p>

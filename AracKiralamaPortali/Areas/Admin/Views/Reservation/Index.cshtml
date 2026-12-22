@@ -5,7 +5,7 @@
 }
 <div class="pnl-card">
     <div class="pnl-card-head">
-        <h2>Rezervasyonlar <small class="text-muted">(@Model.Count)</small> <a asp-action="Add" class="btn btn-primary btn-sm ms-2"><i class="bi bi-plus-lg"></i> Ekle</a></h2>
+        <h2>Rezervasyonlar <small class="text-muted">(@Model.Count)</small></h2>
         <div class="d-flex flex-wrap gap-1">
             <a asp-action="Index" class="btn btn-sm @(status == null ? "btn-primary" : "btn-light")">Tümü</a>
             @foreach (ReservationStatus s in Enum.GetValues(typeof(ReservationStatus)))
@@ -42,7 +42,7 @@
                 {
                     <tr>
                         <td>#@r.Id</td>
-                        <td>@r.User.FullName<div class="small text-muted">@r.User.Phone</div></td>
+                        <td>@r.User.FullName<div class="small text-muted">@r.User.PhoneNumber</div></td>
                         <td>@r.Car.Brand.Name @r.Car.Model<div class="small text-muted">@r.Car.Plate</div></td>
                         <td class="small">@r.StartDate.ToString("dd.MM.yyyy") - @r.EndDate.ToString("dd.MM.yyyy")<div class="text-muted">@r.DayCount gün</div></td>
                         <td class="small">@r.PickupLocation.City → @r.ReturnLocation.City</td>

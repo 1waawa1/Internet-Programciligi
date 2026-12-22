@@ -1,0 +1,68 @@
+@model RegisterModel
+@{
+    ViewData["Title"] = "Üye Ol";
+}
+<div class="container pb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-9 col-lg-7">
+            <div class="kg-box p-4 mt-2">
+                <div class="text-center mb-4">
+                    <i class="bi bi-person-plus-fill kg-auth-icon"></i>
+                    <h2 class="h4 mt-2">Üye Ol</h2>
+                    <p class="text-muted small">Araç kiralamak için üyelik ve sürücü belgesi bilgisi gereklidir.</p>
+                </div>
+                <form asp-action="Register" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="FullName" class="form-label"></label>
+                            <input asp-for="FullName" class="form-control" />
+                            <span class="text-danger small" asp-validation-for="FullName"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="UserName" class="form-label"></label>
+                            <input asp-for="UserName" class="form-control" />
+                            <span class="text-danger small" asp-validation-for="UserName"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Email" class="form-label"></label>
+                            <input asp-for="Email" class="form-control" />
+                            <span class="text-danger small" asp-validation-for="Email"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="PhoneNumber" class="form-label"></label>
+                            <input asp-for="PhoneNumber" class="form-control" placeholder="05xx xxx xx xx" />
+                            <span class="text-danger small" asp-validation-for="PhoneNumber"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="DriverLicenseNumber" class="form-label"></label>
+                            <input asp-for="DriverLicenseNumber" class="form-control" />
+                            <span class="text-danger small" asp-validation-for="DriverLicenseNumber"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="LicenseDate" class="form-label"></label>
+                            <input asp-for="LicenseDate" class="form-control" />
+                            <span class="text-danger small" asp-validation-for="LicenseDate"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Password" class="form-label"></label>
+                            <input asp-for="Password" class="form-control" />
+                            <span class="text-danger small" asp-validation-for="Password"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="ConfirmPassword" class="form-label"></label>
+                            <input asp-for="ConfirmPassword" class="form-control" />
+                            <span class="text-danger small" asp-validation-for="ConfirmPassword"></span>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn kg-btn-primary w-100">Üye Ol</button>
+                </form>
+                <p class="text-center small mt-3 mb-0">Zaten üye misiniz? <a asp-action="Login">Giriş yapın</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,10 +1,9 @@
 namespace AracKiralamaPortali.Helpers
 {
-    // Araç fotoğrafını wwwroot/uploads/cars klasörüne kaydeder ve tarayıcı adresini döner.
     public static class FileHelper
     {
         private static readonly string[] AllowedExtensions = { ".jpg", ".jpeg", ".png", ".webp" };
-        public const long MaxSize = 2 * 1024 * 1024; // 2 MB
+        public const long MaxSize = 2 * 1024 * 1024;
 
         public static string Validate(IFormFile file)
         {
@@ -20,7 +19,6 @@ namespace AracKiralamaPortali.Helpers
             var folder = Path.Combine(webRootPath, "uploads", "cars");
             Directory.CreateDirectory(folder);
 
-            // Aynı isimli dosyalar çakışmasın diye benzersiz (Guid) isim veriyoruz
             var fileName = Guid.NewGuid().ToString("N") + Path.GetExtension(file.FileName).ToLowerInvariant();
             using (var stream = new FileStream(Path.Combine(folder, fileName), FileMode.Create))
             {

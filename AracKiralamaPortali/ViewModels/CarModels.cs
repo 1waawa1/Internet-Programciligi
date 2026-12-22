@@ -4,7 +4,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace AracKiralamaPortali.ViewModels
 {
-    // Admin: araç ekleme / düzenleme formu
     public class CarModel
     {
         public int Id { get; set; }
@@ -42,7 +41,6 @@ namespace AracKiralamaPortali.ViewModels
         [Range(2, 9, ErrorMessage = "Koltuk sayısı 2-9 arasında olmalıdır!")]
         public int? SeatCount { get; set; } = 5;
 
-        // Formda tam sayı (TL) olarak alıyoruz; ondalık ayıracı (virgül/nokta) karışıklığı olmasın diye
         [Display(Name = "Günlük Fiyat (₺)")]
         [Required(ErrorMessage = "Günlük fiyat giriniz!")]
         [Range(1, 100000, ErrorMessage = "Fiyat 1 - 100.000 ₺ arasında olmalıdır!")]
@@ -71,5 +69,29 @@ namespace AracKiralamaPortali.ViewModels
         public List<SelectListItem> Brands { get; set; } = new();
         public List<SelectListItem> Segments { get; set; } = new();
         public List<SelectListItem> Locations { get; set; } = new();
+    }
+
+    public class CarListViewModel
+    {
+        public List<Car> Cars { get; set; } = new();
+        public List<Location> Locations { get; set; } = new();
+        public List<Segment> Segments { get; set; } = new();
+        public List<Brand> Brands { get; set; } = new();
+
+        public int? LocationId { get; set; }
+        public int? SegmentId { get; set; }
+        public int? BrandId { get; set; }
+        public string Fuel { get; set; }
+        public string Transmission { get; set; }
+        public DateTime? Start { get; set; }
+        public DateTime? End { get; set; }
+        public string Sort { get; set; }
+    }
+
+    public class HomeViewModel
+    {
+        public List<Location> Locations { get; set; } = new();
+        public List<Segment> Segments { get; set; } = new();
+        public List<Car> FeaturedCars { get; set; } = new();
     }
 }

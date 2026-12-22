@@ -5,8 +5,8 @@ namespace AracKiralamaPortali.Models
         public string Model { get; set; }
         public int Year { get; set; }
         public string Plate { get; set; }
-        public string FuelType { get; set; }        // Benzin, Dizel, Hibrit, Elektrik
-        public string Transmission { get; set; }    // Manuel, Otomatik
+        public string FuelType { get; set; }
+        public string Transmission { get; set; }
         public int SeatCount { get; set; }
         public decimal DailyPrice { get; set; }
         public string ImageUrl { get; set; }
@@ -18,7 +18,6 @@ namespace AracKiralamaPortali.Models
         public int SegmentId { get; set; }
         public Segment Segment { get; set; }
 
-        // Aracın bulunduğu şube
         public int LocationId { get; set; }
         public Location Location { get; set; }
 

@@ -1,0 +1,116 @@
+@model CarListViewModel
+@{
+    ViewData["Title"] = "Araçlar";
+    ViewData["start"] = Model.Start?.ToString("yyyy-MM-dd");
+    ViewData["end"] = Model.End?.ToString("yyyy-MM-dd");
+    string today = DateTime.Today.ToString("yyyy-MM-dd");
+}
+<div class="container pb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end mb-3 gap-2">
+        <div>
+            <h1 class="h3 mb-0">Kiralık Araçlar</h1>
+            <span class="text-muted small">
+                @Model.Cars.Count araç bulundu
+                @if (Model.Start.HasValue && Model.End.HasValue)
+                {
+                    <text>· @Model.Start.Value.ToString("dd.MM.yyyy") - @Model.End.Value.ToString("dd.MM.yyyy") tarihlerinde müsait</text>
+                }
+            </span>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <aside class="col-lg-3">
+            <form method="get" asp-action="Index" class="kg-box p-3" id="filterForm">
+                <h6 class="kg-filter-title">Tarih ve Şube</h6>
+                <div class="mb-2">
+                    <label class="form-label small" for="start">Alış</label>
+                    <input type="date" class="form-control form-control-sm" id="start" name="start" value="@ViewData["start"]" min="@today" />
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small" for="end">Dönüş</label>
+                    <input type="date" class="form-control form-control-sm" id="end" name="end" value="@ViewData["end"]" min="@today" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small" for="locationId">Şube</label>
+                    <select class="form-select form-select-sm" id="locationId" name="locationId">
+                        <option value="">Tüm Şubeler</option>
+                        @foreach (var l in Model.Locations)
+                        {
+                            <option value="@l.Id" selected="@(Model.LocationId == l.Id)">@l.City - @l.Name</option>
+                        }
+                    </select>
+                </div>
+
+                <h6 class="kg-filter-title">Araç Özellikleri</h6>
+                <div class="mb-2">
+                    <label class="form-label small" for="segmentId">Sınıf</label>
+                    <select class="form-select form-select-sm" id="segmentId" name="segmentId">
+                        <option value="">Tümü</option>
+                        @foreach (var s in Model.Segments)
+                        {
+                            <option value="@s.Id" selected="@(Model.SegmentId == s.Id)">@s.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small" for="brandId">Marka</label>
+                    <select class="form-select form-select-sm" id="brandId" name="brandId">
+                        <option value="">Tümü</option>
+                        @foreach (var b in Model.Brands)
+                        {
+                            <option value="@b.Id" selected="@(Model.BrandId == b.Id)">@b.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small" for="fuel">Yakıt</label>
+                    <select class="form-select form-select-sm" id="fuel" name="fuel">
+                        <option value="">Tümü</option>
+                        @foreach (var f in CarOptions.FuelTypes)
+                        {
+                            <option value="@f" selected="@(Model.Fuel == f)">@f</option>
+                        }
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small" for="transmission">Vites</label>
+                    <select class="form-select form-select-sm" id="transmission" name="transmission">
+                        <option value="">Tümü</option>
+                        @foreach (var t in CarOptions.Transmissions)
+                        {
+                            <option value="@t" selected="@(Model.Transmission == t)">@t</option>
+                        }
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small" for="sort">Sıralama</label>
+                    <select class="form-select form-select-sm" id="sort" name="sort">
+                        <option value="fiyat-artan" selected="@(Model.Sort == "fiyat-artan")">Fiyat (düşükten yükseğe)</option>
+                        <option value="fiyat-azalan" selected="@(Model.Sort == "fiyat-azalan")">Fiyat (yüksekten düşüğe)</option>
+                        <option value="yeni" selected="@(Model.Sort == "yeni")">Model yılı (yeni)</option>
+                    </select>
+                </div>
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn kg-btn-primary btn-sm">Filtrele</button>
+                    <a asp-action="Index" class="btn btn-light btn-sm">Temizle</a>
+                </div>
+            </form>
+        </aside>
+
+        <div class="col-lg-9">
+            @if (Model.Cars.Count == 0)
+            {
+                <div class="alert alert-warning">Aradığınız kriterlere uygun müsait araç bulunamadı. Tarihleri veya filtreleri değiştirmeyi deneyin.</div>
+            }
+            <div class="row g-4">
+                @foreach (var car in Model.Cars)
+                {
+                    <div class="col-sm-6 col-xl-4">
+                        <partial name="_CarCard" model="car" />
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

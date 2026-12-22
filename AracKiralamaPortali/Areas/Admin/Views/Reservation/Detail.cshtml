@@ -28,13 +28,13 @@
         <div class="pnl-card p-4 mb-3">
             <h6>Durum</h6>
             <partial name="_StatusSelect" model="Model" />
-            <p class="small text-muted mt-2 mb-0">Durum seçildiği anda AJAX ile kaydedilir.</p>
+            <p class="small text-muted mt-2 mb-0">Durum değiştiğinde müşteri sitede açıksa anında bildirim alır (SignalR).</p>
         </div>
         <div class="pnl-card p-4">
             <h6>Müşteri</h6>
             <div>@Model.User.FullName</div>
-            <div class="small text-muted">@Model.User.Email · @Model.User.Phone</div>
-            <div class="small mt-2">Ehliyet: @Model.User.DriverLicenseNumber</div>
+            <div class="small text-muted">@Model.User.Email · @Model.User.PhoneNumber</div>
+            <div class="small mt-2">Ehliyet: @Model.User.DriverLicenseNumber (@Model.User.LicenseDate?.ToString("dd.MM.yyyy"))</div>
         </div>
         <a asp-action="Index" class="btn btn-secondary btn-sm mt-3">Listeye Dön</a>
     </div>

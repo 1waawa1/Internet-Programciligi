@@ -18,7 +18,6 @@ namespace AracKiralamaPortali.Repositories
                          .Include(x => x.ReturnLocation);
         }
 
-        // Araç bu tarihlerde müsait mi? (iptal edilenler hariç, excludeId: düzenlenen rezervasyonun kendisi)
         public async Task<bool> IsCarAvailableAsync(int carId, DateTime start, DateTime end, int excludeId = 0)
         {
             var s = start.Date;
@@ -33,14 +32,13 @@ namespace AracKiralamaPortali.Repositories
             return await DetailQuery().FirstOrDefaultAsync(x => x.Id == id);
         }
 
-        public async Task<List<Reservation>> GetByUserAsync(int userId)
+        public async Task<List<Reservation>> GetByUserAsync(string userId)
         {
             return await DetailQuery().Where(x => x.UserId == userId)
                                       .OrderByDescending(x => x.StartDate)
                                       .ToListAsync();
         }
 
-        // Admin listesi: durum filtresi + plaka/müşteri araması
         public async Task<List<Reservation>> SearchAsync(ReservationStatus? status, string q)
         {
             var query = DetailQuery();
@@ -61,7 +59,6 @@ namespace AracKiralamaPortali.Repositories
             return await _dbSet.CountAsync(x => x.Status == status);
         }
 
-        // Bu ay başlayan, iptal edilmemiş rezervasyonların toplam tutarı
         public async Task<decimal> MonthlyRevenueAsync()
         {
             var first = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
@@ -70,9 +67,16 @@ namespace AracKiralamaPortali.Repositories
                                .SumAsync(x => x.TotalPrice);
         }
 
-        public async Task<int> CountByUserAsync(int userId)
+        public async Task<int> CountByUserAsync(string userId)
         {
             return await _dbSet.CountAsync(x => x.UserId == userId);
+        }
+
+        public async Task DeleteByUserAsync(string userId)
+        {
+            var list = await _dbSet.Where(x => x.UserId == userId).ToListAsync();
+            _dbSet.RemoveRange(list);
+            await _context.SaveChangesAsync();
         }
     }
 }

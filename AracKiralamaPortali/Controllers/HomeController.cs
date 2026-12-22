@@ -1,18 +1,40 @@
 using Microsoft.AspNetCore.Mvc;
 using AracKiralamaPortali.Models;
+using AracKiralamaPortali.Repositories;
+using AracKiralamaPortali.ViewModels;
 using System.Diagnostics;
 
 namespace AracKiralamaPortali.Controllers
 {
     public class HomeController : Controller
     {
-        // Müşteri arayüzü (araç listesi, online rezervasyon) final aşamasında yapılacak; şimdilik karşılama sayfası.
-        public IActionResult Index()
+        private readonly CarRepository _carRepository;
+        private readonly LocationRepository _locationRepository;
+        private readonly SegmentRepository _segmentRepository;
+
+        public HomeController(CarRepository carRepository, LocationRepository locationRepository, SegmentRepository segmentRepository)
+        {
+            _carRepository = carRepository;
+            _locationRepository = locationRepository;
+            _segmentRepository = segmentRepository;
+        }
+
+        public async Task<IActionResult> Index()
+        {
+            var model = new HomeViewModel
+            {
+                Locations = await _locationRepository.GetActiveListAsync(),
+                Segments = await _segmentRepository.GetActiveListAsync(),
+                FeaturedCars = (await _carRepository.SearchAsync(null, null, null, null, null, null, null, "yeni", true)).Take(6).ToList()
+            };
+            return View(model);
+        }
+
+        public IActionResult About()
         {
             return View();
         }
 
-        // 404 (bulunamadı) vb. durum kodları için
         public IActionResult HttpError(int code)
         {
             ViewBag.Code = code;

@@ -5,6 +5,7 @@ using AracKiralamaPortali.Helpers;
 using AracKiralamaPortali.Models;
 using AracKiralamaPortali.Repositories;
 using AracKiralamaPortali.ViewModels;
+using AracKiralamaPortali.Mapping;
 
 namespace AracKiralamaPortali.Areas.Admin.Controllers
 {
@@ -16,7 +17,7 @@ namespace AracKiralamaPortali.Areas.Admin.Controllers
         private readonly BrandRepository _brandRepository;
         private readonly SegmentRepository _segmentRepository;
         private readonly LocationRepository _locationRepository;
-        private readonly IWebHostEnvironment _env;   // wwwroot klasörünün yolunu bulmak için
+        private readonly IWebHostEnvironment _env;
 
         public CarController(CarRepository carRepository, BrandRepository brandRepository, SegmentRepository segmentRepository,
                              LocationRepository locationRepository, IWebHostEnvironment env)
@@ -50,7 +51,6 @@ namespace AracKiralamaPortali.Areas.Admin.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        // Not: parametre adı "model" olamaz, çünkü Car/CarModel içinde "Model" adlı bir alan var (model binding karışır)
         public async Task<IActionResult> Add(CarModel vm)
         {
             await ValidateAsync(vm);
@@ -61,7 +61,7 @@ namespace AracKiralamaPortali.Areas.Admin.Controllers
             }
 
             var car = new Car();
-            Map(vm, car);
+            CarMapper.MapToEntity(vm, car);
             if (vm.Image != null)
                 car.ImageUrl = await FileHelper.SaveCarImageAsync(vm.Image, _env.WebRootPath);
 
@@ -76,14 +76,7 @@ namespace AracKiralamaPortali.Areas.Admin.Controllers
             if (car == null)
                 return NotFound();
 
-            // Entity -> ViewModel
-            var model = new CarModel
-            {
-                Id = car.Id, BrandId = car.BrandId, Model = car.Model, Year = car.Year, Plate = car.Plate,
-                FuelType = car.FuelType, Transmission = car.Transmission, SeatCount = car.SeatCount,
-                DailyPrice = (int)car.DailyPrice, SegmentId = car.SegmentId, LocationId = car.LocationId,
-                Description = car.Description, ImageUrl = car.ImageUrl, IsActive = car.IsActive
-            };
+            var model = CarMapper.ToViewModel(car);
             await FillListsAsync(model);
             return View(model);
         }
@@ -104,10 +97,9 @@ namespace AracKiralamaPortali.Areas.Admin.Controllers
                 return View(vm);
             }
 
-            Map(vm, car);
+            CarMapper.MapToEntity(vm, car);
             if (vm.Image != null)
             {
-                // Yeni fotoğraf yüklendiyse eskisini sil
                 FileHelper.DeleteCarImage(car.ImageUrl, _env.WebRootPath);
                 car.ImageUrl = await FileHelper.SaveCarImageAsync(vm.Image, _env.WebRootPath);
             }
@@ -128,7 +120,6 @@ namespace AracKiralamaPortali.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(Car item)
         {
-            // Rezervasyon geçmişi olan araç silinmez, pasif yapılır
             if (await _carRepository.HasReservationsAsync(item.Id))
             {
                 TempData["Error"] = "Bu aracın rezervasyon geçmişi olduğu için silinemez! Bunun yerine pasif yapabilirsiniz.";
@@ -144,7 +135,6 @@ namespace AracKiralamaPortali.Areas.Admin.Controllers
             return RedirectToAction("Index");
         }
 
-        // AJAX: aracı kiralamaya aç / kapat
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ToggleActive(int id)
@@ -158,45 +148,17 @@ namespace AracKiralamaPortali.Areas.Admin.Controllers
             return Json(new ResultModel { Status = true, Message = car.IsActive ? "Araç kiralamaya açıldı." : "Araç kiralamaya kapatıldı.", Data = car.IsActive });
         }
 
-        // ---------- Yardımcı metotlar ----------
         private async Task ValidateAsync(CarModel model)
         {
             var imageError = FileHelper.Validate(model.Image);
             if (imageError != null)
                 ModelState.AddModelError("Image", imageError);
-            if (!string.IsNullOrWhiteSpace(model.Plate) && await _carRepository.PlateExistsAsync(NormalizePlate(model.Plate), model.Id))
+            if (!string.IsNullOrWhiteSpace(model.Plate) && await _carRepository.PlateExistsAsync(CarMapper.NormalizePlate(model.Plate), model.Id))
                 ModelState.AddModelError("Plate", "Bu plaka başka bir araçta kayıtlı!");
             if (model.FuelType != null && !CarOptions.FuelTypes.Contains(model.FuelType))
                 ModelState.AddModelError("FuelType", "Geçersiz yakıt türü!");
             if (model.Transmission != null && !CarOptions.Transmissions.Contains(model.Transmission))
                 ModelState.AddModelError("Transmission", "Geçersiz vites türü!");
-        }
-
-        // "34abc123" -> "34 ABC 123"
-        private static string NormalizePlate(string plate)
-        {
-            var p = plate.Replace(" ", "").ToUpperInvariant();
-            var city = p.Substring(0, 2);
-            var letters = new string(p.Substring(2).TakeWhile(char.IsLetter).ToArray());
-            var numbers = p.Substring(2 + letters.Length);
-            return $"{city} {letters} {numbers}";
-        }
-
-        // ViewModel -> Entity
-        private static void Map(CarModel model, Car car)
-        {
-            car.BrandId = model.BrandId.Value;
-            car.Model = model.Model.Trim();
-            car.Year = model.Year.Value;
-            car.Plate = NormalizePlate(model.Plate);
-            car.FuelType = model.FuelType;
-            car.Transmission = model.Transmission;
-            car.SeatCount = model.SeatCount.Value;
-            car.DailyPrice = model.DailyPrice.Value;
-            car.SegmentId = model.SegmentId.Value;
-            car.LocationId = model.LocationId.Value;
-            car.Description = model.Description;
-            car.IsActive = model.IsActive;
         }
 
         private async Task FillListsAsync(CarModel model)

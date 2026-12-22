@@ -1,6 +1,5 @@
 namespace AracKiralamaPortali.Models
 {
-    // Şube / teslim noktası: İstanbul Havalimanı, Ankara Esenboğa...
     public class Location : BaseEntity
     {
         public string Name { get; set; }

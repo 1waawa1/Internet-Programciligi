@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using AracKiralamaPortali.Models;
 using AracKiralamaPortali.Repositories;
 using AracKiralamaPortali.ViewModels;
+using AracKiralamaPortali.Mapping;
 
 namespace AracKiralamaPortali.Areas.Admin.Controllers
 {
@@ -36,7 +37,7 @@ namespace AracKiralamaPortali.Areas.Admin.Controllers
             if (!ModelState.IsValid)
                 return View(model);
 
-            await _brandRepository.AddAsync(new Brand { Name = model.Name.Trim(), IsActive = model.IsActive });
+            await _brandRepository.AddAsync(BrandMapper.ToEntity(model));
             TempData["Message"] = "Marka eklendi.";
             return RedirectToAction("Index");
         }
@@ -46,7 +47,7 @@ namespace AracKiralamaPortali.Areas.Admin.Controllers
             var brand = await _brandRepository.GetByIdAsync(id);
             if (brand == null)
                 return NotFound();
-            return View(new BrandModel { Id = brand.Id, Name = brand.Name, IsActive = brand.IsActive });
+            return View(BrandMapper.ToViewModel(brand));
         }
 
         [HttpPost]
@@ -61,8 +62,7 @@ namespace AracKiralamaPortali.Areas.Admin.Controllers
             var brand = await _brandRepository.GetByIdAsync(model.Id);
             if (brand == null)
                 return NotFound();
-            brand.Name = model.Name.Trim();
-            brand.IsActive = model.IsActive;
+            BrandMapper.MapToEntity(model, brand);
             await _brandRepository.UpdateAsync(brand);
             TempData["Message"] = "Marka güncellendi.";
             return RedirectToAction("Index");

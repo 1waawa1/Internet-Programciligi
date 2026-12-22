@@ -1,16 +1,16 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using AracKiralamaPortali.Models;
 
 namespace AracKiralamaPortali.Data
 {
-    // Code-First: veritabanı tabloları bu sınıftaki DbSet'lerden oluşturulur.
-    public class AppDbContext : DbContext
+    public class AppDbContext : IdentityDbContext<AppUser, IdentityRole, string>
     {
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
         {
         }
 
-        public DbSet<User> Users { get; set; }
         public DbSet<Brand> Brands { get; set; }
         public DbSet<Segment> Segments { get; set; }
         public DbSet<Location> Locations { get; set; }
@@ -21,17 +21,6 @@ namespace AracKiralamaPortali.Data
         {
             base.OnModelCreating(builder);
 
-            builder.Entity<User>().Property(x => x.UserName).IsRequired().HasMaxLength(30);
-            builder.Entity<User>().HasIndex(x => x.UserName).IsUnique();
-            builder.Entity<User>().Property(x => x.FullName).IsRequired().HasMaxLength(100);
-            builder.Entity<User>().Property(x => x.Email).IsRequired().HasMaxLength(100);
-            builder.Entity<User>().HasIndex(x => x.Email).IsUnique();
-            builder.Entity<User>().Property(x => x.Phone).HasMaxLength(20);
-            builder.Entity<User>().Property(x => x.DriverLicenseNumber).HasMaxLength(20);
-            builder.Entity<User>().Property(x => x.PasswordHash).IsRequired();
-            builder.Entity<User>().Property(x => x.Role).IsRequired().HasMaxLength(20);
-
-            // ---- Alanlar ----
             builder.Entity<Brand>().Property(x => x.Name).IsRequired().HasMaxLength(50);
             builder.Entity<Brand>().HasIndex(x => x.Name).IsUnique();
 
@@ -50,17 +39,15 @@ namespace AracKiralamaPortali.Data
             builder.Entity<Car>().Property(x => x.Transmission).IsRequired().HasMaxLength(20);
             builder.Entity<Car>().Property(x => x.ImageUrl).HasMaxLength(250);
             builder.Entity<Car>().Property(x => x.Description).HasMaxLength(1000);
-            // Para alanları: toplam 18 basamak, virgülden sonra 2 basamak
             builder.Entity<Car>().Property(x => x.DailyPrice).HasPrecision(18, 2);
 
             builder.Entity<Reservation>().Property(x => x.DailyPrice).HasPrecision(18, 2);
             builder.Entity<Reservation>().Property(x => x.TotalPrice).HasPrecision(18, 2);
             builder.Entity<Reservation>().Property(x => x.Note).HasMaxLength(500);
 
+            builder.Entity<AppUser>().Property(x => x.FullName).HasMaxLength(100);
+            builder.Entity<AppUser>().Property(x => x.DriverLicenseNumber).HasMaxLength(20);
 
-            // ---- İlişkiler ----
-            // Araç kiralamada kayıtlar silinmemeli (muhasebe/geçmiş). Bu yüzden tüm ilişkiler Restrict:
-            // rezervasyonu olan araç, aracı olan marka/şube vb. silinemez; pasif yapılır.
             builder.Entity<Car>()
                 .HasOne(x => x.Brand).WithMany(x => x.Cars)
                 .HasForeignKey(x => x.BrandId).OnDelete(DeleteBehavior.Restrict);
@@ -78,8 +65,6 @@ namespace AracKiralamaPortali.Data
                 .HasOne(x => x.User).WithMany(x => x.Reservations)
                 .HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
 
-            // Rezervasyonda Location tablosuna iki ayrı ilişki var: alış ve dönüş şubesi.
-            // EF hangisinin hangisi olduğunu bilsin diye ikisini de ayrı ayrı tanımlıyoruz.
             builder.Entity<Reservation>()
                 .HasOne(x => x.PickupLocation).WithMany()
                 .HasForeignKey(x => x.PickupLocationId).OnDelete(DeleteBehavior.Restrict);

@@ -2,7 +2,6 @@ using AracKiralamaPortali.Models;
 
 namespace AracKiralamaPortali.Helpers
 {
-    // Sabit seçenek listeleri ve rezervasyon durumlarının Türkçe yazımı / renkleri
     public static class CarOptions
     {
         public static readonly string[] FuelTypes = { "Benzin", "Dizel", "Hibrit", "Elektrik" };
@@ -18,7 +17,6 @@ namespace AracKiralamaPortali.Helpers
             _ => status.ToString()
         };
 
-        // Bootstrap rozet rengi
         public static string StatusColor(ReservationStatus status) => status switch
         {
             ReservationStatus.Beklemede => "warning text-dark",

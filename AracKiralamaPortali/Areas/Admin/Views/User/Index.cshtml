@@ -1,23 +1,21 @@
-@model List<User>
+@model List<UserModel>
 @{
     ViewData["Title"] = "Kullanıcılar";
 }
 <div class="pnl-card">
     <div class="pnl-card-head">
         <h2>Kullanıcılar <small class="text-muted">(@Model.Count)</small></h2>
-        <a asp-action="Add" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Ekle</a>
     </div>
     <div class="table-responsive">
-        <table class="table table-hover">
+        <table class="table table-hover mb-0 align-middle">
             <thead>
                 <tr>
-                    <td>Id</td>
-                    <td>Ad Soyad</td>
                     <td>Kullanıcı Adı</td>
+                    <td>Ad Soyad</td>
                     <td>E-Posta / Telefon</td>
-                    <td>Ehliyet</td>
-                    <td>Yetki</td>
+                    <td>Roller</td>
                     <td>Rezervasyon</td>
+                    <td>Kayıt Tarihi</td>
                     <td>Durumu</td>
                     <td>İşlemler</td>
                 </tr>
@@ -26,27 +24,31 @@
                 @foreach (var user in Model)
                 {
                     <tr>
-                        <td>@user.Id</td>
-                        <td>@user.FullName</td>
                         <td>@user.UserName</td>
-                        <td class="small">@user.Email<div class="text-muted">@user.Phone</div></td>
-                        <td class="small">@user.DriverLicenseNumber</td>
-                        <td><span class="badge @(user.Role == "Admin" ? "bg-dark" : "bg-secondary")">@user.Role</span></td>
-                        <td>@user.Reservations.Count</td>
+                        <td>@user.FullName</td>
+                        <td class="small">@user.Email<div class="text-muted">@user.PhoneNumber</div></td>
                         <td>
-                            <button class="btn btn-sm p-0 border-0 pnl-toggle" data-url="/Admin/User/ToggleActive" data-id="@user.Id" title="Pasif kullanıcı giriş yapamaz">
-                                @if (user.IsActive)
+                            @foreach (var role in user.Roles)
+                            {
+                                <span class="badge @(role == "Admin" ? "bg-dark" : "bg-secondary")">@role</span>
+                            }
+                        </td>
+                        <td>@user.ReservationCount</td>
+                        <td class="small text-muted">@user.Created.ToString("dd.MM.yyyy")</td>
+                        <td>
+                            <button class="btn btn-sm p-0 border-0 pnl-lock" data-id="@user.Id" title="Engelle / engeli kaldır">
+                                @if (user.IsLocked)
                                 {
-                                    <span class="badge bg-success">Aktif</span>
+                                    <span class="badge bg-danger">Engelli</span>
                                 }
                                 else
                                 {
-                                    <span class="badge bg-danger">Pasif</span>
+                                    <span class="badge bg-success">Aktif</span>
                                 }
                             </button>
                         </td>
                         <td class="text-nowrap">
-                            <a asp-action="Update" asp-route-id="@user.Id" class="btn btn-primary btn-sm">Düzenle</a>
+                            <a asp-action="Roles" asp-route-id="@user.Id" class="btn btn-primary btn-sm">Roller</a>
                             <a asp-action="Delete" asp-route-id="@user.Id" class="btn btn-danger btn-sm">Sil</a>
                         </td>
                     </tr>

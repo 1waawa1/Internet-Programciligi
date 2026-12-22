@@ -1,0 +1,44 @@
+@model List<Reservation>
+@{
+    ViewData["Title"] = "Rezervasyonlarım";
+}
+<div class="container pb-5">
+    <h1 class="h3 mb-3">Rezervasyonlarım</h1>
+    @if (Model.Count == 0)
+    {
+        <div class="kg-box p-4 text-center">
+            <i class="bi bi-calendar-x fs-1 text-muted"></i>
+            <p class="mt-2">Henüz bir rezervasyonunuz yok.</p>
+            <a asp-controller="Car" asp-action="Index" class="btn kg-btn-primary">Araçlara Göz At</a>
+        </div>
+    }
+    <div class="d-grid gap-3">
+        @foreach (var r in Model)
+        {
+            bool cancellable = (r.Status == ReservationStatus.Beklemede || r.Status == ReservationStatus.Onaylandi) && r.StartDate > DateTime.Today;
+            <div class="kg-box kg-res" id="res-@r.Id">
+                <img src="@CarOptions.ImageOrDefault(r.Car.ImageUrl)" alt="@r.Car.Brand.Name @r.Car.Model" />
+                <div class="flex-grow-1">
+                    <div class="d-flex flex-wrap justify-content-between gap-2">
+                        <h5 class="mb-1">@r.Car.Brand.Name @r.Car.Model <small class="text-muted">· #@r.Id</small></h5>
+                        <span class="badge bg-@CarOptions.StatusColor(r.Status) kg-status" data-status-for="@r.Id">@CarOptions.StatusText(r.Status)</span>
+                    </div>
+                    <div class="small text-muted">
+                        <i class="bi bi-calendar3"></i> @r.StartDate.ToString("dd.MM.yyyy") → @r.EndDate.ToString("dd.MM.yyyy") (@r.DayCount gün)
+                    </div>
+                    <div class="small text-muted"><i class="bi bi-geo-alt"></i> @r.PickupLocation.Name → @r.ReturnLocation.Name</div>
+                    <div class="d-flex justify-content-between align-items-end mt-2">
+                        <strong class="kg-price">@r.TotalPrice.Tl()</strong>
+                        <div>
+                            <a asp-action="Detail" asp-route-id="@r.Id" class="btn btn-light btn-sm">Detay</a>
+                            @if (cancellable)
+                            {
+                                <button class="btn btn-outline-danger btn-sm kg-cancel" data-id="@r.Id">İptal Et</button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

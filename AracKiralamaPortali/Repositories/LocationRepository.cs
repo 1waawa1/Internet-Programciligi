@@ -20,7 +20,6 @@ namespace AracKiralamaPortali.Repositories
             return await _dbSet.Where(x => x.IsActive).OrderBy(x => x.City).ThenBy(x => x.Name).ToListAsync();
         }
 
-        // Şubede araç veya rezervasyon kaydı varsa silinemez
         public async Task<bool> IsInUseAsync(int id)
         {
             return await _context.Cars.AnyAsync(x => x.LocationId == id)

@@ -1,15 +1,18 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using AracKiralamaPortali.Helpers;
 using AracKiralamaPortali.Models;
 
 namespace AracKiralamaPortali.Data
 {
-    // İlk çalıştırmada admin, örnek müşteriler, marka/sınıf/şube, araçlar ve rezervasyonlar eklenir.
     public static class SeedData
     {
         public static async Task InitializeAsync(IServiceProvider services)
         {
             var context = services.GetRequiredService<AppDbContext>();
+            var userManager = services.GetRequiredService<UserManager<AppUser>>();
+            var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
+
             if (!context.Database.GetMigrations().Any())
             {
                 throw new InvalidOperationException(
@@ -17,29 +20,34 @@ namespace AracKiralamaPortali.Data
             }
             await context.Database.MigrateAsync();
 
-            if (await context.Users.AnyAsync())
+            foreach (var roleName in new[] { "Admin", "Musteri" })
+            {
+                if (!await roleManager.RoleExistsAsync(roleName))
+                    await roleManager.CreateAsync(new IdentityRole(roleName));
+            }
+
+            var admin = await userManager.FindByNameAsync("yonetici");
+            if (admin == null)
+            {
+                admin = new AppUser { UserName = "yonetici", Email = "yonetici@kiralagit.com", FullName = "Sistem Yöneticisi", EmailConfirmed = true };
+                await userManager.CreateAsync(admin, "Yonetici123");
+                await userManager.AddToRoleAsync(admin, "Admin");
+            }
+            var musteri = await userManager.FindByNameAsync("mehmet");
+            if (musteri == null)
+            {
+                musteri = new AppUser
+                {
+                    UserName = "mehmet", Email = "mehmet@ornek.com", FullName = "Mehmet Kaya", PhoneNumber = "0555 111 22 33",
+                    DriverLicenseNumber = "B-123456", LicenseDate = new DateTime(2015, 6, 1), EmailConfirmed = true
+                };
+                await userManager.CreateAsync(musteri, "Musteri123");
+                await userManager.AddToRoleAsync(musteri, "Musteri");
+            }
+
+            if (await context.Cars.AnyAsync())
                 return;
 
-            // ---- Kullanıcılar ----
-            var admin = new User
-            {
-                UserName = "yonetici", FullName = "Sistem Yöneticisi", Email = "yonetici@kiralagit.com",
-                PasswordHash = PasswordHelper.HashPassword("Yonetici123"), Role = "Admin"
-            };
-            var musteri = new User
-            {
-                UserName = "mehmet", FullName = "Mehmet Kaya", Email = "mehmet@ornek.com", Phone = "0555 111 22 33",
-                DriverLicenseNumber = "B-123456", PasswordHash = PasswordHelper.HashPassword("Musteri123"), Role = "Musteri"
-            };
-            var musteri2 = new User
-            {
-                UserName = "zeynep", FullName = "Zeynep Arslan", Email = "zeynep@ornek.com", Phone = "0532 444 55 66",
-                DriverLicenseNumber = "B-654321", PasswordHash = PasswordHelper.HashPassword("Musteri123"), Role = "Musteri"
-            };
-            context.Users.AddRange(admin, musteri, musteri2);
-            await context.SaveChangesAsync();
-
-            // ---- Markalar, sınıflar, şubeler ----
             var renault = new Brand { Name = "Renault" };
             var fiat = new Brand { Name = "Fiat" };
             var toyota = new Brand { Name = "Toyota" };
@@ -64,7 +72,6 @@ namespace AracKiralamaPortali.Data
             context.Locations.AddRange(ist, saw, esb, adb, ayt);
             await context.SaveChangesAsync();
 
-            // ---- Araçlar ----
             Car C(Brand b, string model, int year, string plate, string fuel, string trans, int seat, decimal price, Segment s, Location l, string img, string desc) =>
                 new Car { BrandId = b.Id, Model = model, Year = year, Plate = plate, FuelType = fuel, Transmission = trans, SeatCount = seat,
                           DailyPrice = price, SegmentId = s.Id, LocationId = l.Id, ImageUrl = "/img/cars/" + img + ".svg", Description = desc };
@@ -82,7 +89,6 @@ namespace AracKiralamaPortali.Data
             context.Cars.AddRange(clio, egea, corolla, golf, tucson, bmw320, p2008, megane, chr, passat);
             await context.SaveChangesAsync();
 
-            // ---- Örnek rezervasyonlar ----
             Reservation R(Car car, Location from, Location to, DateTime start, int days, ReservationStatus status) => new Reservation
             {
                 CarId = car.Id, UserId = musteri.Id, PickupLocationId = from.Id, ReturnLocationId = to.Id,

@@ -1,6 +1,5 @@
 namespace AracKiralamaPortali.Models
 {
-    // Araç sınıfı: Ekonomik, Kompakt, SUV, Lüks...
     public class Segment : BaseEntity
     {
         public string Name { get; set; }

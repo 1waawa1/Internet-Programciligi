@@ -1,4 +1,3 @@
-/* ============ KiralaGit - Yönetim Paneli ============ */
 :root { --pnl-navy: #14213d; --pnl-accent: #fca311; --pnl-bg: #eef1f5; --pnl-border: #dfe3ea; }
 body { font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--pnl-bg); font-size: 14px; }
 a { color: #1f3463; }
@@ -6,7 +5,6 @@ a { color: #1f3463; }
 .btn-primary { background: var(--pnl-navy); border-color: var(--pnl-navy); }
 .btn-primary:hover { background: #1f3463; border-color: #1f3463; }
 
-/* Üst bar */
 .pnl-top { height: 58px; background: var(--pnl-navy); color: #fff; display: flex; align-items: center; padding: 0 1.2rem; gap: .8rem; position: sticky; top: 0; z-index: 20; }
 .pnl-logo { color: #fff; text-decoration: none; font-weight: 600; font-size: 1.15rem; }
 .pnl-logo i, .pnl-logo span { color: var(--pnl-accent); }
@@ -18,7 +16,6 @@ a { color: #1f3463; }
 .pnl-online i { color: #4ade80; }
 .pnl-notif { width: 330px; max-height: 380px; overflow-y: auto; }
 
-/* Sol menü */
 .pnl-wrap { display: flex; min-height: calc(100vh - 58px); }
 .pnl-side { width: 220px; background: #fff; border-right: 1px solid var(--pnl-border); padding: 1rem .7rem; flex-shrink: 0; }
 .pnl-side a { display: flex; align-items: center; gap: .6rem; padding: .5rem .75rem; border-radius: 8px; color: #334155; text-decoration: none; margin-bottom: 2px; }
@@ -28,7 +25,6 @@ a { color: #1f3463; }
 .pnl-content { flex: 1; min-width: 0; padding: 1.4rem 1.6rem; }
 .pnl-title { font-size: 1.3rem; font-weight: 600; margin: 0; color: var(--pnl-navy); }
 
-/* Kartlar ve tablolar */
 .pnl-card { background: #fff; border: 1px solid var(--pnl-border); border-radius: 10px; overflow: hidden; }
 .pnl-card-head { display: flex; justify-content: space-between; align-items: center; gap: .6rem; flex-wrap: wrap; padding: .8rem 1rem; border-bottom: 1px solid var(--pnl-border); }
 .pnl-card-head h2 { font-size: .95rem; font-weight: 600; margin: 0; }
@@ -38,7 +34,6 @@ a { color: #1f3463; }
 .pnl-card .table a { text-decoration: none; font-weight: 500; }
 .pnl-thumb { width: 72px; border-radius: 6px; aspect-ratio: 5 / 3; object-fit: cover; background: #f1f5f9; }
 
-/* Özet kutuları */
 .pnl-kpi { background: #fff; border: 1px solid var(--pnl-border); border-radius: 10px; padding: 1rem 1.1rem; position: relative; overflow: hidden; }
 .pnl-kpi span { font-size: .78rem; color: #64748b; display: block; }
 .pnl-kpi strong { font-size: 1.5rem; color: var(--pnl-navy); }

@@ -1,0 +1,49 @@
+@model ProfileEditModel
+@{
+    ViewData["Title"] = "Bilgilerimi Düzenle";
+}
+<div class="container pb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="kg-box p-4 mt-2">
+                <h2 class="h4 mb-3">Bilgilerimi Düzenle</h2>
+                <form asp-action="EditProfile" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+                    <div class="mb-3">
+                        <label asp-for="FullName" class="form-label"></label>
+                        <input asp-for="FullName" class="form-control" />
+                        <span class="text-danger small" asp-validation-for="FullName"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" />
+                        <span class="text-danger small" asp-validation-for="Email"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="PhoneNumber" class="form-label"></label>
+                        <input asp-for="PhoneNumber" class="form-control" />
+                        <span class="text-danger small" asp-validation-for="PhoneNumber"></span>
+                    </div>
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label asp-for="DriverLicenseNumber" class="form-label"></label>
+                            <input asp-for="DriverLicenseNumber" class="form-control" />
+                            <span class="text-danger small" asp-validation-for="DriverLicenseNumber"></span>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label asp-for="LicenseDate" class="form-label"></label>
+                            <input asp-for="LicenseDate" class="form-control" />
+                            <span class="text-danger small" asp-validation-for="LicenseDate"></span>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn kg-btn-primary">Kaydet</button>
+                    <a asp-action="Profile" class="btn btn-light">Vazgeç</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

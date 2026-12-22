@@ -1,4 +1,3 @@
-// ===================== KiralaGit - Yönetim Paneli JavaScript =====================
 
 function getToken() {
     return $('#afToken input[name="__RequestVerificationToken"]').val();
@@ -14,12 +13,12 @@ function showToast(message, type) {
     $toast.on('hidden.bs.toast', function () { $toast.remove(); });
 }
 
+function esc(text) { return $('<div>').text(text).html(); }
 
 $(function () {
 
     $('#pnlToggle').on('click', function () { $('#pnlSide').toggleClass('open'); });
 
-    // ---------- AJAX: Aracı kiralamaya aç / kapat ----------
     $(document).on('click', '.pnl-toggle', function () {
         var $btn = $(this);
         $.ajax({
@@ -39,7 +38,6 @@ $(function () {
         });
     });
 
-    // ---------- AJAX: Rezervasyon durumu değiştirme ----------
     $(document).on('change', '.pnl-status-select', function () {
         var $sel = $(this);
         $.ajax({
@@ -55,28 +53,65 @@ $(function () {
         });
     });
 
-    // ---------- AJAX: Yeni rezervasyon formunda ücret ve müsaitlik hesaplama ----------
-    var $priceBox = $('#priceBox');
-    function calculatePrice() {
-        if (!$('#CarId').val()) { $priceBox.html('Araç ve tarih seçiniz.'); return; }
+    $(document).on('click', '.pnl-lock', function () {
+        var $btn = $(this);
         $.ajax({
-            url: '/Admin/Reservation/CalculatePrice',
-            type: 'GET',
-            data: { carId: $('#CarId').val(), start: $('#StartDate').val(), end: $('#EndDate').val() },
+            url: '/Admin/User/ToggleLock',
+            type: 'POST',
+            data: { id: $btn.data('id') },
+            headers: { 'RequestVerificationToken': getToken() },
             success: function (res) {
-                if (res.dayCount > 0) {
-                    $priceBox.html(
-                        '<div>' + res.dailyPrice + ' × ' + res.dayCount + ' gün' + (res.discount ? ' <span class="text-success">(%10 indirim)</span>' : '') + '</div>' +
-                        '<div class="fs-4 fw-bold text-dark my-1">' + res.totalPrice + '</div>' +
-                        '<div class="' + (res.available ? 'text-success' : 'text-danger') + '"><i class="bi bi-' + (res.available ? 'check-circle' : 'x-circle') + '"></i> ' + res.message + '</div>');
+                if (res.status) {
+                    $btn.html(res.data ? '<span class="badge bg-danger">Engelli</span>' : '<span class="badge bg-success">Aktif</span>');
+                    showToast(res.message, 'success');
                 } else {
-                    $priceBox.html('<span class="text-danger">' + res.message + '</span>');
+                    showToast(res.message, 'danger');
                 }
             }
         });
+    });
+
+    var connection = new signalR.HubConnectionBuilder()
+        .withUrl('/bildirimhub')
+        .withAutomaticReconnect()
+        .build();
+
+    var notifCount = 0;
+    function addNotification(icon, html, link) {
+        notifCount++;
+        $('#notifBadge').text(notifCount).removeClass('d-none');
+        $('#notifEmpty').remove();
+        $('#notifList').prepend('<a class="dropdown-item small text-wrap" href="' + link + '"><i class="bi bi-' + icon + ' me-1"></i>' + html + '</a>');
+        if ($('#liveFeed').length) {
+            $('#feedEmpty').remove();
+            $('#liveFeed').prepend('<li class="new"><i class="bi bi-' + icon + ' me-1"></i>' + html + '</li>');
+        }
     }
-    if ($priceBox.length) {
-        calculatePrice();
-        $('.pnl-price-input').on('change', calculatePrice);
-    }
+
+    connection.on('YeniRezervasyon', function (d) {
+        addNotification('calendar-plus',
+            '<strong>' + esc(d.user) + '</strong> · ' + esc(d.car) + ' · ' + esc(d.dates) + ' · <strong>' + esc(d.total) + '</strong>',
+            '/Admin/Reservation/Detail/' + d.id);
+        var $k = $('#kpiPending strong');
+        if ($k.length) { $k.text(parseInt($k.text()) + 1); $('#kpiPending').addClass('bump'); }
+        showToast('Yeni rezervasyon: ' + d.car + ' (' + d.user + ')', 'primary');
+    });
+
+    connection.on('RezervasyonIptal', function (d) {
+        addNotification('x-circle', '<strong>' + esc(d.user) + '</strong> #' + d.id + ' numaralı rezervasyonu iptal etti', '/Admin/Reservation/Detail/' + d.id);
+        showToast('#' + d.id + ' iptal edildi', 'warning');
+    });
+
+    connection.on('CevrimiciSayisi', function (count) { $('#onlineCount').text(count); });
+    connection.on('Duyuru', function (mesaj) { showToast('Duyuru gönderildi: ' + mesaj, 'info'); });
+
+    connection.start().catch(function (err) { console.error(err.toString()); });
+
+    $('#announceBtn').on('click', function () {
+        var text = $('#announceText').val().trim();
+        if (!text) { showToast('Duyuru metni boş olamaz.', 'danger'); return; }
+        connection.invoke('DuyuruGonder', text)
+            .then(function () { $('#announceText').val(''); })
+            .catch(function (err) { showToast('Duyuru gönderilemedi: ' + err.toString(), 'danger'); });
+    });
 });

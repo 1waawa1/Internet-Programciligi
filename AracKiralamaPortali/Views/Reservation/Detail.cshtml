@@ -1,0 +1,45 @@
+@model Reservation
+@{
+    ViewData["Title"] = "Rezervasyon #" + Model.Id;
+}
+<div class="container pb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="kg-box p-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <h1 class="h4 mb-0">Rezervasyon #@Model.Id</h1>
+                        <span class="small text-muted">Oluşturulma: @Model.Created.ToString("dd.MM.yyyy HH:mm")</span>
+                    </div>
+                    <span class="badge bg-@CarOptions.StatusColor(Model.Status) fs-6" data-status-for="@Model.Id">@CarOptions.StatusText(Model.Status)</span>
+                </div>
+                <div class="row g-4">
+                    <div class="col-md-5">
+                        <img src="@CarOptions.ImageOrDefault(Model.Car.ImageUrl)" class="img-fluid rounded" alt="" />
+                        <h5 class="mt-2 mb-0">@Model.Car.Brand.Name @Model.Car.Model</h5>
+                        <span class="small text-muted">@Model.Car.Plate · @Model.Car.FuelType · @Model.Car.Transmission</span>
+                    </div>
+                    <div class="col-md-7">
+                        <table class="table table-sm">
+                            <tr><th>Alış</th><td>@Model.StartDate.ToString("dd.MM.yyyy") · @Model.PickupLocation.Name</td></tr>
+                            <tr><th>Dönüş</th><td>@Model.EndDate.ToString("dd.MM.yyyy") · @Model.ReturnLocation.Name</td></tr>
+                            <tr><th>Süre</th><td>@Model.DayCount gün</td></tr>
+                            <tr><th>Günlük fiyat</th><td>@Model.DailyPrice.Tl()</td></tr>
+                            @if (Model.DayCount >= PriceHelper.DiscountDays)
+                            {
+                                <tr><th>İndirim</th><td class="text-success">%10 uzun dönem indirimi</td></tr>
+                            }
+                            <tr><th>Toplam</th><td class="kg-price fs-5">@Model.TotalPrice.Tl()</td></tr>
+                            @if (!string.IsNullOrEmpty(Model.Note))
+                            {
+                                <tr><th>Not</th><td>@Model.Note</td></tr>
+                            }
+                        </table>
+                        <p class="small text-muted mb-0">Ödeme, aracı teslim alırken şubede yapılır. Teslimde ehliyetinizi yanınızda bulundurun.</p>
+                    </div>
+                </div>
+                <a asp-action="Index" class="btn btn-light btn-sm mt-3"><i class="bi bi-arrow-left"></i> Rezervasyonlarım</a>
+            </div>
+        </div>
+    </div>
+</div>

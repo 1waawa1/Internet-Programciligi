@@ -3,7 +3,7 @@
     ViewData["Title"] = "Özet";
 }
 <div class="row g-3 mb-4">
-    <div class="col-6 col-xl-2"><div class="pnl-kpi"><i class="bi bi-hourglass-split"></i><span>Onay bekleyen</span><strong>@Model.PendingCount</strong></div></div>
+    <div class="col-6 col-xl-2"><div class="pnl-kpi" id="kpiPending"><i class="bi bi-hourglass-split"></i><span>Onay bekleyen</span><strong>@Model.PendingCount</strong></div></div>
     <div class="col-6 col-xl-2"><div class="pnl-kpi"><i class="bi bi-key"></i><span>Şu an kirada</span><strong>@Model.RentedCount</strong></div></div>
     <div class="col-6 col-xl-3"><div class="pnl-kpi"><i class="bi bi-cash-coin"></i><span>Bu ayın cirosu</span><strong>@Model.MonthlyRevenue.Tl()</strong></div></div>
     <div class="col-6 col-xl-3"><div class="pnl-kpi"><i class="bi bi-car-front"></i><span>Araç (aktif / toplam)</span><strong>@Model.ActiveCarCount / @Model.CarCount</strong></div></div>
@@ -54,14 +54,17 @@
         </div>
     </div>
     <div class="col-xl-4">
-        <div class="pnl-card">
-            <div class="pnl-card-head"><h2>Hızlı İşlemler</h2></div>
-            <div class="list-group list-group-flush">
-                <a asp-controller="Reservation" asp-action="Add" class="list-group-item list-group-item-action"><i class="bi bi-calendar-plus me-2"></i>Yeni Rezervasyon</a>
-                <a asp-controller="Reservation" asp-action="Index" asp-route-status="Beklemede" class="list-group-item list-group-item-action"><i class="bi bi-hourglass-split me-2"></i>Onay Bekleyenler</a>
-                <a asp-controller="Car" asp-action="Add" class="list-group-item list-group-item-action"><i class="bi bi-plus-circle me-2"></i>Araç Ekle</a>
-                <a asp-controller="User" asp-action="Add" class="list-group-item list-group-item-action"><i class="bi bi-person-plus me-2"></i>Müşteri Ekle</a>
-            </div>
+        <div class="pnl-card mb-4">
+            <div class="pnl-card-head"><h2><i class="bi bi-broadcast text-success"></i> Canlı Akış</h2><span class="badge bg-light text-dark">SignalR</span></div>
+            <ul class="pnl-feed" id="liveFeed">
+                <li class="text-muted small" id="feedEmpty">Yeni rezervasyon veya iptal olduğunda burada anında görünür.</li>
+            </ul>
+        </div>
+        <div class="pnl-card p-3">
+            <h2 class="h6">Tüm Ziyaretçilere Duyuru</h2>
+            <p class="small text-muted">Örn. kampanya duyurusu. Sitede o an bulunan herkesin ekranında bildirim olarak görünür.</p>
+            <textarea id="announceText" class="form-control mb-2" rows="3" maxlength="200" placeholder="Hafta sonuna özel tüm SUV'larda %15 indirim!"></textarea>
+            <button id="announceBtn" class="btn btn-primary btn-sm"><i class="bi bi-megaphone"></i> Gönder</button>
         </div>
     </div>
 </div>

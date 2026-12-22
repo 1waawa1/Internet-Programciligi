@@ -5,11 +5,9 @@ namespace AracKiralamaPortali.Models
         public int CarId { get; set; }
         public Car Car { get; set; }
 
-        // Rezervasyonu yapılan müşteri
-        public int UserId { get; set; }
-        public User User { get; set; }
+        public string UserId { get; set; }
+        public AppUser User { get; set; }
 
-        // Aracın teslim alınacağı ve bırakılacağı şubeler (aynı tabloya iki ayrı ilişki)
         public int PickupLocationId { get; set; }
         public Location PickupLocation { get; set; }
 
@@ -20,7 +18,6 @@ namespace AracKiralamaPortali.Models
         public DateTime EndDate { get; set; }
         public int DayCount { get; set; }
 
-        // Fiyat rezervasyon anında sabitlenir; araç fiyatı sonradan değişse bile bu kayıt değişmez
         public decimal DailyPrice { get; set; }
         public decimal TotalPrice { get; set; }
 

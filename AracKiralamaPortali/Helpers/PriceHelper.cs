@@ -1,7 +1,5 @@
 namespace AracKiralamaPortali.Helpers
 {
-    // Kiralama ücreti hesabı. Hem rezervasyon kaydında hem AJAX fiyat hesaplamada aynı metot kullanılır.
-    // Kural: gün sayısı = bitiş - başlangıç (en az 1 gün). 7 gün ve üzeri kiralamalarda %10 indirim.
     public static class PriceHelper
     {
         public const int DiscountDays = 7;

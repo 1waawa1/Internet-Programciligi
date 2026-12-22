@@ -17,11 +17,21 @@
 <body>
     <form id="afToken">@Html.AntiForgeryToken()</form>
 
-    <!-- ÜST BAR -->
     <header class="pnl-top">
         <button class="btn btn-sm pnl-burger d-lg-none" id="pnlToggle" aria-label="Menü"><i class="bi bi-list"></i></button>
         <a class="pnl-logo" asp-area="Admin" asp-controller="Home" asp-action="Index"><i class="bi bi-car-front-fill"></i> Kirala<span>Git</span> <small>Yönetim</small></a>
         <div class="ms-auto d-flex align-items-center gap-2">
+            <span class="pnl-online" title="Sitede bağlı ziyaretçi (SignalR)"><i class="bi bi-broadcast"></i> <strong id="onlineCount">-</strong> çevrimiçi</span>
+            <div class="dropdown">
+                <button class="btn btn-sm pnl-icon-btn position-relative" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Bildirimler">
+                    <i class="bi bi-bell"></i>
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none" id="notifBadge">0</span>
+                </button>
+                <div class="dropdown-menu dropdown-menu-end pnl-notif">
+                    <h6 class="dropdown-header">Canlı Bildirimler</h6>
+                    <div id="notifList"><div class="dropdown-item-text small text-muted" id="notifEmpty">Yeni bildirim yok.</div></div>
+                </div>
+            </div>
             <div class="dropdown">
                 <button class="btn btn-sm pnl-icon-btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-person-circle"></i> @User.Identity.Name</button>
                 <ul class="dropdown-menu dropdown-menu-end">
@@ -38,7 +48,6 @@
     </header>
 
     <div class="pnl-wrap">
-        <!-- SOL MENÜ -->
         <aside class="pnl-side" id="pnlSide">
             <a class="@Active("Home")" asp-area="Admin" asp-controller="Home" asp-action="Index"><i class="bi bi-grid-1x2"></i> Özet</a>
             <div class="pnl-group">Kiralama</div>
@@ -50,6 +59,7 @@
             <a class="@Active("Location")" asp-area="Admin" asp-controller="Location" asp-action="Index"><i class="bi bi-geo-alt"></i> Şubeler</a>
             <div class="pnl-group">Üyelik</div>
             <a class="@Active("User")" asp-area="Admin" asp-controller="User" asp-action="Index"><i class="bi bi-people"></i> Kullanıcılar</a>
+            <a class="@Active("Role")" asp-area="Admin" asp-controller="Role" asp-action="Index"><i class="bi bi-shield-lock"></i> Roller</a>
         </aside>
 
         <main class="pnl-content">
@@ -78,6 +88,7 @@
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/microsoft/signalr/dist/browser/signalr.min.js"></script>
     <script src="~/js/admin.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

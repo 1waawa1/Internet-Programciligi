@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using AracKiralamaPortali.Models;
 using AracKiralamaPortali.Repositories;
 using AracKiralamaPortali.ViewModels;
+using AracKiralamaPortali.Mapping;
 
 namespace AracKiralamaPortali.Areas.Admin.Controllers
 {
@@ -34,7 +35,7 @@ namespace AracKiralamaPortali.Areas.Admin.Controllers
             if (!ModelState.IsValid)
                 return View(model);
 
-            await _segmentRepository.AddAsync(new Segment { Name = model.Name.Trim(), Description = model.Description, IsActive = model.IsActive });
+            await _segmentRepository.AddAsync(SegmentMapper.ToEntity(model));
             TempData["Message"] = "Sınıf eklendi.";
             return RedirectToAction("Index");
         }
@@ -44,7 +45,7 @@ namespace AracKiralamaPortali.Areas.Admin.Controllers
             var segment = await _segmentRepository.GetByIdAsync(id);
             if (segment == null)
                 return NotFound();
-            return View(new SegmentModel { Id = segment.Id, Name = segment.Name, Description = segment.Description, IsActive = segment.IsActive });
+            return View(SegmentMapper.ToViewModel(segment));
         }
 
         [HttpPost]
@@ -57,9 +58,7 @@ namespace AracKiralamaPortali.Areas.Admin.Controllers
             var segment = await _segmentRepository.GetByIdAsync(model.Id);
             if (segment == null)
                 return NotFound();
-            segment.Name = model.Name.Trim();
-            segment.Description = model.Description;
-            segment.IsActive = model.IsActive;
+            SegmentMapper.MapToEntity(model, segment);
             await _segmentRepository.UpdateAsync(segment);
             TempData["Message"] = "Sınıf güncellendi.";
             return RedirectToAction("Index");

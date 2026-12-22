@@ -1,0 +1,21 @@
+@model RoleModel
+@{
+    ViewData["Title"] = "Rol Ekle";
+}
+<div class="pnl-card p-4 col-lg-5">
+    <h2 class="h5 mb-3">Rol Ekle</h2>
+    <form asp-action="Add" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="mb-3">
+            <label asp-for="Name"></label>
+            <input asp-for="Name" class="form-control" placeholder="Örn: Moderator" />
+            <span class="text-danger" asp-validation-for="Name"></span>
+        </div>
+        <input type="submit" value="Kaydet" class="btn btn-primary btn-sm" />
+        <a asp-action="Index" class="btn btn-secondary btn-sm">Vazgeç</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,14 @@
+@model RoleModel
+@{
+    ViewData["Title"] = "Rol Sil";
+}
+<div class="pnl-card p-4">
+    <h2 class="h5">Rol Sil</h2>
+    <hr />
+    <h5>@Model.Name adlı rol silinecektir, Onaylıyor musunuz?</h5>
+    <form method="post" asp-action="Delete">
+        <input type="hidden" asp-for="Id" />
+        <input type="submit" value="Sil" class="btn btn-danger btn-sm" />
+        <a asp-action="Index" class="btn btn-primary btn-sm">Vazgeç</a>
+    </form>
+</div>

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using AracKiralamaPortali.Models;
@@ -7,21 +8,19 @@ using AracKiralamaPortali.ViewModels;
 
 namespace AracKiralamaPortali.Areas.Admin.Controllers
 {
-    // [Area("Admin")]: /Admin/... adresi, Areas/Admin/Views altındaki view'lar
-    // [Authorize(Roles = "Admin")]: sadece Admin rolü
     [Area("Admin")]
     [Authorize(Roles = "Admin")]
     public class HomeController : Controller
     {
         private readonly CarRepository _carRepository;
         private readonly ReservationRepository _reservationRepository;
-        private readonly UserRepository _userRepository;
+        private readonly UserManager<AppUser> _userManager;
 
-        public HomeController(CarRepository carRepository, ReservationRepository reservationRepository, UserRepository userRepository)
+        public HomeController(CarRepository carRepository, ReservationRepository reservationRepository, UserManager<AppUser> userManager)
         {
             _carRepository = carRepository;
             _reservationRepository = reservationRepository;
-            _userRepository = userRepository;
+            _userManager = userManager;
         }
 
         public async Task<IActionResult> Index()
@@ -31,7 +30,7 @@ namespace AracKiralamaPortali.Areas.Admin.Controllers
             {
                 CarCount = await _carRepository.CountAsync(),
                 ActiveCarCount = await _carRepository.Where(x => x.IsActive).CountAsync(),
-                CustomerCount = await _userRepository.CustomerCountAsync(),
+                CustomerCount = (await _userManager.GetUsersInRoleAsync("Musteri")).Count,
                 PendingCount = await _reservationRepository.CountByStatusAsync(ReservationStatus.Beklemede),
                 RentedCount = await _reservationRepository.CountByStatusAsync(ReservationStatus.Kirada),
                 MonthlyRevenue = await _reservationRepository.MonthlyRevenueAsync(),

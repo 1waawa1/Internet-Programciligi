@@ -4,16 +4,9 @@ using System.ComponentModel.DataAnnotations;
 
 namespace AracKiralamaPortali.ViewModels
 {
-    // Admin: yeni rezervasyon formu (müşteri, araç, tarihler, şubeler)
     public class ReservationModel
     {
-        [Display(Name = "Müşteri")]
-        [Required(ErrorMessage = "Müşteri seçiniz!")]
-        public int? UserId { get; set; }
-
-        [Display(Name = "Araç")]
-        [Required(ErrorMessage = "Araç seçiniz!")]
-        public int? CarId { get; set; }
+        public int CarId { get; set; }
 
         [Display(Name = "Alış Tarihi")]
         [Required(ErrorMessage = "Alış tarihi seçiniz!")]
@@ -36,13 +29,15 @@ namespace AracKiralamaPortali.ViewModels
         [Display(Name = "Not")]
         [StringLength(500)]
         public string Note { get; set; }
+    }
 
-        public List<SelectListItem> Users { get; set; } = new();
-        public List<SelectListItem> Cars { get; set; } = new();
+    public class CarDetailViewModel
+    {
+        public Car Car { get; set; }
+        public ReservationModel Reservation { get; set; } = new();
         public List<SelectListItem> Locations { get; set; } = new();
     }
 
-    // AJAX fiyat hesaplama cevabı
     public class PriceResultModel
     {
         public bool Available { get; set; }
@@ -53,12 +48,17 @@ namespace AracKiralamaPortali.ViewModels
         public string Message { get; set; }
     }
 
-    // AJAX isteklerine dönen ortak cevap
     public class ResultModel
     {
         public bool Status { get; set; }
         public string Message { get; set; }
         public object Data { get; set; }
+    }
+
+    public class ProfileViewModel
+    {
+        public AppUser User { get; set; }
+        public List<Reservation> Reservations { get; set; } = new();
     }
 
     public class DashboardViewModel
@@ -73,62 +73,41 @@ namespace AracKiralamaPortali.ViewModels
         public List<Reservation> TodayPickups { get; set; } = new();
     }
 
-    public class LoginModel
-    {
-        [Display(Name = "Kullanıcı Adı veya E-Posta")]
-        [Required(ErrorMessage = "Kullanıcı adı veya e-posta giriniz!")]
-        public string UserName { get; set; }
-
-        [Display(Name = "Şifre")]
-        [Required(ErrorMessage = "Şifre giriniz!")]
-        [DataType(DataType.Password)]
-        public string Password { get; set; }
-
-        [Display(Name = "Beni Hatırla")]
-        public bool RememberMe { get; set; }
-
-        public string ReturnUrl { get; set; }
-    }
-
-    // Kullanıcı ekleme / düzenleme formu. Düzenlemede şifre boş bırakılırsa değişmez.
     public class UserModel
     {
-        public int Id { get; set; }
-
-        [Display(Name = "Kullanıcı Adı")]
-        [Required(ErrorMessage = "Kullanıcı adı giriniz!")]
-        [StringLength(30, MinimumLength = 3, ErrorMessage = "Kullanıcı adı 3-30 karakter olmalıdır!")]
-        [RegularExpression("^[a-zA-Z0-9._-]+$", ErrorMessage = "Kullanıcı adında Türkçe karakter ve boşluk kullanılamaz!")]
+        public string Id { get; set; }
         public string UserName { get; set; }
-
-        [Display(Name = "Ad Soyad")]
-        [Required(ErrorMessage = "Ad soyad giriniz!")]
-        [StringLength(100)]
         public string FullName { get; set; }
-
-        [Display(Name = "E-Posta")]
-        [Required(ErrorMessage = "E-posta giriniz!")]
-        [EmailAddress(ErrorMessage = "Geçerli bir e-posta giriniz!")]
         public string Email { get; set; }
+        public string PhoneNumber { get; set; }
+        public DateTime Created { get; set; }
+        public bool IsLocked { get; set; }
+        public int ReservationCount { get; set; }
+        public List<string> Roles { get; set; } = new();
+    }
 
-        [Display(Name = "Telefon")]
-        [StringLength(20)]
-        public string Phone { get; set; }
+    public class UserRoleModel
+    {
+        public string UserId { get; set; }
+        public string UserName { get; set; }
+        public List<RoleCheckModel> Roles { get; set; } = new();
+    }
 
-        [Display(Name = "Ehliyet No")]
-        [StringLength(20)]
-        public string DriverLicenseNumber { get; set; }
+    public class RoleCheckModel
+    {
+        public string RoleName { get; set; }
+        public bool IsSelected { get; set; }
+    }
 
-        [Display(Name = "Şifre")]
-        [StringLength(50, MinimumLength = 6, ErrorMessage = "Şifre en az 6 karakter olmalıdır!")]
-        [DataType(DataType.Password)]
-        public string Password { get; set; }
+    public class RoleModel
+    {
+        public string Id { get; set; }
 
-        [Display(Name = "Yetki")]
-        [Required(ErrorMessage = "Yetki seçiniz!")]
-        public string Role { get; set; } = "Musteri";
+        [Display(Name = "Rol Adı")]
+        [Required(ErrorMessage = "Rol adı giriniz!")]
+        [StringLength(30, ErrorMessage = "Rol adı en fazla 30 karakter olmalıdır!")]
+        public string Name { get; set; }
 
-        [Display(Name = "Aktif")]
-        public bool IsActive { get; set; } = true;
+        public int UserCount { get; set; }
     }
 }

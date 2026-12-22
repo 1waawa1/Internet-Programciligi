@@ -1,0 +1,96 @@
+@model CarDetailViewModel
+@{
+    var car = Model.Car;
+    ViewData["Title"] = car.Brand.Name + " " + car.Model;
+    string today = DateTime.Today.ToString("yyyy-MM-dd");
+}
+<div class="container pb-5">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a asp-action="Index">Araçlar</a></li>
+            <li class="breadcrumb-item"><a asp-action="Index" asp-route-segmentId="@car.SegmentId">@car.Segment.Name</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@car.Brand.Name @car.Model</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="kg-box overflow-hidden">
+                <img src="@CarOptions.ImageOrDefault(car.ImageUrl)" class="kg-detail-img" alt="@car.Brand.Name @car.Model" />
+                <div class="p-4">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h1 class="h3 mb-1">@car.Brand.Name @car.Model</h1>
+                            <div class="text-muted">@car.Year · @car.Segment.Name</div>
+                        </div>
+                        <div class="text-end">
+                            <div class="kg-price fs-3">@car.DailyPrice.Tl()</div>
+                            <div class="small text-muted">günlük</div>
+                        </div>
+                    </div>
+                    <div class="row g-3 mt-2 kg-spec-grid">
+                        <div class="col-6 col-md-3"><i class="bi bi-fuel-pump"></i><span>Yakıt</span><strong>@car.FuelType</strong></div>
+                        <div class="col-6 col-md-3"><i class="bi bi-gear"></i><span>Vites</span><strong>@car.Transmission</strong></div>
+                        <div class="col-6 col-md-3"><i class="bi bi-people"></i><span>Koltuk</span><strong>@car.SeatCount</strong></div>
+                        <div class="col-6 col-md-3"><i class="bi bi-geo-alt"></i><span>Şube</span><strong>@car.Location.City</strong></div>
+                    </div>
+                    @if (!string.IsNullOrEmpty(car.Description))
+                    {
+                        <p class="mt-4 mb-0">@car.Description</p>
+                    }
+                    <p class="small text-muted mt-3 mb-0"><i class="bi bi-building"></i> Bulunduğu şube: @car.Location.Name, @car.Location.Address</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="kg-box p-4 kg-sticky">
+                <h2 class="h5 mb-3"><i class="bi bi-calendar-check"></i> Rezervasyon Yap</h2>
+                <form asp-controller="Reservation" asp-action="Create" method="post" id="reservationForm">
+                    <input type="hidden" asp-for="Reservation.CarId" />
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label asp-for="Reservation.StartDate" class="form-label small"></label>
+                            <input asp-for="Reservation.StartDate" class="form-control kg-price-input" min="@today" />
+                            <span class="text-danger small" asp-validation-for="Reservation.StartDate"></span>
+                        </div>
+                        <div class="col-6">
+                            <label asp-for="Reservation.EndDate" class="form-label small"></label>
+                            <input asp-for="Reservation.EndDate" class="form-control kg-price-input" min="@today" />
+                            <span class="text-danger small" asp-validation-for="Reservation.EndDate"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Reservation.PickupLocationId" class="form-label small"></label>
+                            <select asp-for="Reservation.PickupLocationId" asp-items="Model.Locations" class="form-select"></select>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Reservation.ReturnLocationId" class="form-label small"></label>
+                            <select asp-for="Reservation.ReturnLocationId" asp-items="Model.Locations" class="form-select"></select>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Reservation.Note" class="form-label small"></label>
+                            <textarea asp-for="Reservation.Note" class="form-control" rows="2" placeholder="Örn: Uçuş numaram TK 2120"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="kg-summary mt-3" id="priceBox" data-car-id="@car.Id">
+                        <div class="text-muted small">Fiyat hesaplanıyor...</div>
+                    </div>
+
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        <button type="submit" class="btn kg-btn-accent w-100 mt-3" id="reserveBtn"><i class="bi bi-check2-circle"></i> Rezervasyonu Tamamla</button>
+                    }
+                    else
+                    {
+                        <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)" class="btn kg-btn-accent w-100 mt-3">Rezervasyon için giriş yapın</a>
+                    }
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

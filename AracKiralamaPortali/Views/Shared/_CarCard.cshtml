@@ -1,0 +1,27 @@
+@model Car
+@{
+    var start = ViewData["start"] as string;
+    var end = ViewData["end"] as string;
+}
+<div class="kg-car h-100">
+    <a asp-controller="Car" asp-action="Detail" asp-route-id="@Model.Id" asp-route-start="@start" asp-route-end="@end" class="kg-car-img">
+        <img src="@CarOptions.ImageOrDefault(Model.ImageUrl)" alt="@Model.Brand.Name @Model.Model" loading="lazy" />
+        <span class="kg-car-segment">@Model.Segment.Name</span>
+    </a>
+    <div class="kg-car-body">
+        <h5 class="mb-0">@Model.Brand.Name @Model.Model</h5>
+        <div class="small text-muted mb-2">@Model.Year · <i class="bi bi-geo-alt"></i> @Model.Location.City</div>
+        <ul class="kg-specs">
+            <li><i class="bi bi-fuel-pump"></i> @Model.FuelType</li>
+            <li><i class="bi bi-gear"></i> @Model.Transmission</li>
+            <li><i class="bi bi-people"></i> @Model.SeatCount kişi</li>
+        </ul>
+        <div class="d-flex justify-content-between align-items-end mt-auto">
+            <div>
+                <span class="kg-price">@Model.DailyPrice.Tl()</span>
+                <span class="small text-muted">/ gün</span>
+            </div>
+            <a asp-controller="Car" asp-action="Detail" asp-route-id="@Model.Id" asp-route-start="@start" asp-route-end="@end" class="btn kg-btn-primary btn-sm">Kirala</a>
+        </div>
+    </div>
+</div>

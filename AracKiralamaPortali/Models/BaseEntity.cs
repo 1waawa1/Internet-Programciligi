@@ -1,6 +1,5 @@
 namespace AracKiralamaPortali.Models
 {
-    // Tüm tablolarda ortak olan alanlar. GenericRepository<T> bu sınıftan türeyenlerle çalışır.
     public class BaseEntity
     {
         public int Id { get; set; }

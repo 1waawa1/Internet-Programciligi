@@ -1,0 +1,62 @@
+@model ProfileViewModel
+@{
+    ViewData["Title"] = "Hesabım";
+    var u = Model.User;
+    var active = Model.Reservations.Count(x => x.Status == ReservationStatus.Beklemede || x.Status == ReservationStatus.Onaylandi || x.Status == ReservationStatus.Kirada);
+    var completed = Model.Reservations.Count(x => x.Status == ReservationStatus.Tamamlandi);
+    var spent = Model.Reservations.Where(x => x.Status == ReservationStatus.Tamamlandi).Sum(x => x.TotalPrice);
+}
+<div class="container pb-5">
+    <h1 class="h3 mb-3">Hesabım</h1>
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="kg-box p-4">
+                <div class="text-center mb-3">
+                    <i class="bi bi-person-circle kg-auth-icon"></i>
+                    <h2 class="h5 mt-2 mb-0">@u.FullName</h2>
+                    <span class="text-muted small">&#64;@u.UserName</span>
+                </div>
+                <table class="table table-sm small mb-3">
+                    <tr><th>E-posta</th><td>@u.Email</td></tr>
+                    <tr><th>Telefon</th><td>@u.PhoneNumber</td></tr>
+                    <tr><th>Ehliyet No</th><td>@u.DriverLicenseNumber</td></tr>
+                    <tr><th>Ehliyet Tarihi</th><td>@u.LicenseDate?.ToString("dd.MM.yyyy")</td></tr>
+                    <tr><th>Üyelik</th><td>@u.Created.ToString("dd.MM.yyyy")</td></tr>
+                </table>
+                <div class="d-grid gap-2">
+                    <a asp-action="EditProfile" class="btn btn-outline-primary btn-sm">Bilgilerimi Düzenle</a>
+                    <a asp-action="ChangePassword" class="btn btn-light btn-sm">Şifre Değiştir</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div class="row g-3 mb-3">
+                <div class="col-4"><div class="kg-stat"><strong>@active</strong><span>aktif rezervasyon</span></div></div>
+                <div class="col-4"><div class="kg-stat"><strong>@completed</strong><span>tamamlanan kiralama</span></div></div>
+                <div class="col-4"><div class="kg-stat"><strong>@spent.Tl()</strong><span>toplam harcama</span></div></div>
+            </div>
+            <div class="kg-box p-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="mb-0">Son Rezervasyonlar</h6>
+                    <a asp-controller="Reservation" asp-action="Index" class="small">Tümü</a>
+                </div>
+                @if (Model.Reservations.Count == 0)
+                {
+                    <p class="text-muted small mb-0">Henüz rezervasyonunuz yok.</p>
+                }
+                <ul class="list-group list-group-flush">
+                    @foreach (var r in Model.Reservations.Take(5))
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                            <span>
+                                <a asp-controller="Reservation" asp-action="Detail" asp-route-id="@r.Id">@r.Car.Brand.Name @r.Car.Model</a>
+                                <small class="text-muted d-block">@r.StartDate.ToString("dd.MM.yyyy") - @r.EndDate.ToString("dd.MM.yyyy")</small>
+                            </span>
+                            <span class="badge bg-@CarOptions.StatusColor(r.Status)">@CarOptions.StatusText(r.Status)</span>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,27 +1,65 @@
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using AracKiralamaPortali.Helpers;
+using AracKiralamaPortali.Models;
 using AracKiralamaPortali.Repositories;
 using AracKiralamaPortali.ViewModels;
-using System.Security.Claims;
+using AracKiralamaPortali.Mapping;
 
 namespace AracKiralamaPortali.Controllers
 {
-    // Cookie bazlı oturum açma / kapatma
     public class AccountController : Controller
     {
-        private readonly UserRepository _userRepository;
+        private readonly UserManager<AppUser> _userManager;
+        private readonly SignInManager<AppUser> _signInManager;
+        private readonly ReservationRepository _reservationRepository;
 
-        public AccountController(UserRepository userRepository)
+        public AccountController(UserManager<AppUser> userManager, SignInManager<AppUser> signInManager,
+                                 ReservationRepository reservationRepository)
         {
-            _userRepository = userRepository;
+            _userManager = userManager;
+            _signInManager = signInManager;
+            _reservationRepository = reservationRepository;
+        }
+
+        public IActionResult Register()
+        {
+            if (User.Identity.IsAuthenticated)
+                return RedirectToAction("Index", "Home");
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Register(RegisterModel model)
+        {
+            if (model.LicenseDate.HasValue && model.LicenseDate.Value.Date > DateTime.Today)
+                ModelState.AddModelError("LicenseDate", "Ehliyet tarihi ileri bir tarih olamaz!");
+
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var user = UserMapper.ToEntity(model);
+
+            var result = await _userManager.CreateAsync(user, model.Password);
+            if (!result.Succeeded)
+            {
+                foreach (var error in result.Errors)
+                    ModelState.AddModelError("", error.Description);
+                return View(model);
+            }
+
+            await _userManager.AddToRoleAsync(user, "Musteri");
+            await _signInManager.SignInAsync(user, isPersistent: false);
+
+            TempData["Message"] = $"Hoş geldin {user.FullName}! Kaydın tamamlandı.";
+            return RedirectToAction("Index", "Home");
         }
 
         public IActionResult Login(string returnUrl = null)
         {
             if (User.Identity.IsAuthenticated)
-                return User.IsInRole("Admin") ? RedirectToAction("Index", "Home", new { area = "Admin" }) : RedirectToAction("Index", "Home");
+                return RedirectToAction("Index", "Home");
             return View(new LoginModel { ReturnUrl = returnUrl });
         }
 
@@ -32,56 +70,125 @@ namespace AracKiralamaPortali.Controllers
             if (!ModelState.IsValid)
                 return View(model);
 
-            // 1) Kullanıcıyı bul ve şifresini kontrol et
-            var user = await _userRepository.GetByUserNameOrEmailAsync(model.UserName.Trim());
-            if (user == null || !PasswordHelper.VerifyPassword(model.Password, user.PasswordHash))
+            AppUser user = model.UserName.Contains("@")
+                ? await _userManager.FindByEmailAsync(model.UserName.Trim())
+                : await _userManager.FindByNameAsync(model.UserName.Trim());
+
+            if (user == null)
             {
                 ModelState.AddModelError("", "Kullanıcı adı veya şifre hatalı!");
                 return View(model);
             }
-            if (!user.IsActive)
+
+            var result = await _signInManager.PasswordSignInAsync(user, model.Password, model.RememberMe, lockoutOnFailure: true);
+
+            if (result.Succeeded)
             {
-                ModelState.AddModelError("", "Hesabınız pasif durumdadır. Yönetici ile iletişime geçin.");
+                if (!string.IsNullOrEmpty(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
+                    return Redirect(model.ReturnUrl);
+
+                if (await _userManager.IsInRoleAsync(user, "Admin"))
+                    return RedirectToAction("Index", "Home", new { area = "Admin" });
+
+                return RedirectToAction("Index", "Home");
+            }
+
+            if (result.IsLockedOut)
+            {
+                var lockoutEnd = await _userManager.GetLockoutEndDateAsync(user);
+                if (lockoutEnd.HasValue && lockoutEnd.Value.Year > 9000)
+                    ModelState.AddModelError("", "Hesabınız yönetici tarafından engellenmiştir.");
+                else
+                    ModelState.AddModelError("", "Çok fazla hatalı giriş yaptınız. Hesabınız 5 dakika kilitlendi.");
                 return View(model);
             }
 
-            // 2) Kullanıcı bilgilerini "claim" olarak hazırla (cookie'nin içine yazılacak bilgiler)
-            var claims = new List<Claim>
-            {
-                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                new Claim(ClaimTypes.Name, user.UserName),
-                new Claim(ClaimTypes.GivenName, user.FullName),
-                new Claim(ClaimTypes.Email, user.Email),
-                new Claim(ClaimTypes.Role, user.Role)          // [Authorize(Roles = "Admin")] bunu kontrol eder
-            };
-            var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-            var principal = new ClaimsPrincipal(identity);
-
-            // 3) Oturumu aç: ASP.NET Core şifreli cookie'yi tarayıcıya yazar
-            await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal,
-                new AuthenticationProperties { IsPersistent = model.RememberMe });
-
-            // Açık yönlendirme (open redirect) saldırısına karşı sadece site içi adreslere dön
-            if (!string.IsNullOrEmpty(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
-                return Redirect(model.ReturnUrl);
-
-            if (user.Role == "Admin")
-                return RedirectToAction("Index", "Home", new { area = "Admin" });
-
-            return RedirectToAction("Index", "Home");
+            ModelState.AddModelError("", "Kullanıcı adı veya şifre hatalı!");
+            return View(model);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()
         {
-            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);   // cookie silinir
-            return RedirectToAction("Login");
+            await _signInManager.SignOutAsync();
+            return RedirectToAction("Index", "Home");
         }
 
         public IActionResult AccessDenied()
         {
             return View();
+        }
+
+        [Authorize]
+        public async Task<IActionResult> Profile()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            var model = new ProfileViewModel
+            {
+                User = user,
+                Reservations = await _reservationRepository.GetByUserAsync(user.Id)
+            };
+            return View(model);
+        }
+
+        [Authorize]
+        public async Task<IActionResult> EditProfile()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            var model = UserMapper.ToProfileEditModel(user);
+            return View(model);
+        }
+
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EditProfile(ProfileEditModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var user = await _userManager.GetUserAsync(User);
+            UserMapper.MapToEntity(model, user);
+
+            var result = await _userManager.UpdateAsync(user);
+            if (!result.Succeeded)
+            {
+                foreach (var error in result.Errors)
+                    ModelState.AddModelError("", error.Description);
+                return View(model);
+            }
+
+            TempData["Message"] = "Profiliniz güncellendi.";
+            return RedirectToAction("Profile");
+        }
+
+        [Authorize]
+        public IActionResult ChangePassword()
+        {
+            return View();
+        }
+
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ChangePassword(ChangePasswordModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var user = await _userManager.GetUserAsync(User);
+            var result = await _userManager.ChangePasswordAsync(user, model.OldPassword, model.NewPassword);
+            if (!result.Succeeded)
+            {
+                foreach (var error in result.Errors)
+                    ModelState.AddModelError("", error.Description);
+                return View(model);
+            }
+
+            await _signInManager.RefreshSignInAsync(user);
+            TempData["Message"] = "Şifreniz değiştirildi.";
+            return RedirectToAction("Profile");
         }
     }
 }

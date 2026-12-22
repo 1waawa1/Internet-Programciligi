@@ -17,8 +17,6 @@ namespace AracKiralamaPortali.Repositories
                          .Include(x => x.Location);
         }
 
-        // Araç arama: şube, sınıf, marka, yakıt, vites, tarih aralığında müsaitlik ve sıralama.
-        // Tarih verilirse o tarihlerde iptal edilmemiş bir rezervasyonla çakışan araçlar listelenmez.
         public async Task<List<Car>> SearchAsync(int? locationId, int? segmentId, int? brandId, string fuel,
                                                  string transmission, DateTime? start, DateTime? end, string sort, bool onlyActive)
         {
@@ -41,7 +39,6 @@ namespace AracKiralamaPortali.Repositories
             {
                 var s = start.Value.Date;
                 var e = end.Value.Date;
-                // İki tarih aralığı çakışır: (r.Start < e) VE (s < r.End)
                 query = query.Where(x => !x.Reservations.Any(r => r.Status != ReservationStatus.Iptal
                                                               && r.StartDate < e && s < r.EndDate));
             }

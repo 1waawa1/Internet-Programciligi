@@ -5,9 +5,6 @@ using System.Linq.Expressions;
 
 namespace AracKiralamaPortali.Repositories
 {
-    // Repository deseni: Controller'lar veritabanına (DbContext'e) doğrudan erişmez,
-    // tüm veri işlemleri bu sınıflar üzerinden yapılır.
-    // Generic olduğu için her tablo için aynı CRUD kodunu tekrar yazmayız.
     public class GenericRepository<T> where T : BaseEntity
     {
         protected readonly AppDbContext _context;
@@ -29,7 +26,6 @@ namespace AracKiralamaPortali.Repositories
             return await _dbSet.FindAsync(id);
         }
 
-        // Filtreli sorgular için IQueryable döner; sorgu ToListAsync() denince veritabanında çalışır.
         public IQueryable<T> Where(Expression<Func<T, bool>> predicate)
         {
             return _dbSet.Where(predicate);

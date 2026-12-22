@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using AracKiralamaPortali.Models;
 using AracKiralamaPortali.Repositories;
 using AracKiralamaPortali.ViewModels;
+using AracKiralamaPortali.Mapping;
 
 namespace AracKiralamaPortali.Areas.Admin.Controllers
 {
@@ -34,10 +35,7 @@ namespace AracKiralamaPortali.Areas.Admin.Controllers
             if (!ModelState.IsValid)
                 return View(model);
 
-            await _locationRepository.AddAsync(new Location
-            {
-                Name = model.Name.Trim(), City = model.City.Trim(), Address = model.Address, Phone = model.Phone, IsActive = model.IsActive
-            });
+            await _locationRepository.AddAsync(LocationMapper.ToEntity(model));
             TempData["Message"] = "Şube eklendi.";
             return RedirectToAction("Index");
         }
@@ -47,10 +45,7 @@ namespace AracKiralamaPortali.Areas.Admin.Controllers
             var location = await _locationRepository.GetByIdAsync(id);
             if (location == null)
                 return NotFound();
-            return View(new LocationModel
-            {
-                Id = location.Id, Name = location.Name, City = location.City, Address = location.Address, Phone = location.Phone, IsActive = location.IsActive
-            });
+            return View(LocationMapper.ToViewModel(location));
         }
 
         [HttpPost]
@@ -63,11 +58,7 @@ namespace AracKiralamaPortali.Areas.Admin.Controllers
             var location = await _locationRepository.GetByIdAsync(model.Id);
             if (location == null)
                 return NotFound();
-            location.Name = model.Name.Trim();
-            location.City = model.City.Trim();
-            location.Address = model.Address;
-            location.Phone = model.Phone;
-            location.IsActive = model.IsActive;
+            LocationMapper.MapToEntity(model, location);
             await _locationRepository.UpdateAsync(location);
             TempData["Message"] = "Şube güncellendi.";
             return RedirectToAction("Index");

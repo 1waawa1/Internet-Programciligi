@@ -2,7 +2,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace AracKiralamaPortali.ViewModels
 {
-    // Marka / Sınıf / Şube formları
     public class BrandModel
     {
         public int Id { get; set; }

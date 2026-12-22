@@ -8,13 +8,12 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- SQL Server ile Code-First çalışmak için EF Core sağlayıcısı -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.11" />
-    <!-- Package Manager Console'da Add-Migration / Update-Database komutları için -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="8.0.11">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="8.0.11" />
   </ItemGroup>
 
 </Project>
