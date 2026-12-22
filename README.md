@@ -1,4 +1,4 @@
-# KiralaGit — Araç Kiralama Portalı
+# KiralaGit — Araç Kiralama Portalı (Final Sürümü)
 
 İnternet Programcılığı I dersi proje ödevi — **Araç Kiralama Portalı** (öğrenci no son rakamı: 2).
 
